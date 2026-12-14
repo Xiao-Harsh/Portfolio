@@ -2,7 +2,7 @@
 
 My personal portfolio website to showcase my projects, skills, and journey as a B.Tech Computer Science student. It is built using pure HTML, CSS, and vanilla JavaScript (no external libraries or frameworks).
 
-* **Live Link:** [xiao-harsh.github.io/Portfolio/](https://xiao-harsh.github.io/Portfolio/)
+* **Live Link:** [xiaoharsh.me/](https://xiaoharsh.me/)
 * **Resume:** [Resume.pdf](./Resume.pdf)
 
 ---
@@ -28,16 +28,19 @@ My personal portfolio website to showcase my projects, skills, and journey as a 
 
 ## 📁 Projects Showcased
 
-### 1. [Xiwat Watch Store](https://github.com/Xiao-Harsh/Xiwat)
+### 1. [Traject](https://github.com/Xiao-Harsh/Traject)
+Traject groups social posts into trends and tracks different viewpoints across Telegram, Discord and Threads.
+
+### 2. [Xiwat Watch Store](https://github.com/Xiao-Harsh/Xiwat)
 * **Tech:** React, JavaScript, CSS Grid, Custom State Management
 * **About:** A high-performance e-commerce watch store frontend. Features custom state management to handle real-time product searches, dynamic catalog sorting, and interactive cart operations without heavy external UI dependencies.
 * **Live Demo:** [xiwat.vercel.app](https://xiwat.vercel.app/)
 
-### 2. [Retrokey (Typing Challenger)](https://github.com/Xiao-Harsh/RetroKey)
+### 3. [RetroKey (Typing Challenger)](https://github.com/Xiao-Harsh/RetroKey)
 * **Tech:** Java, SQL, OOP Architecture, Data Structures
 * **About:** A desktop typing speed training application designed using Java Object-Oriented Programming (OOP) principles, custom data structures, and SQL queries to save user states, track statistics, and manage leaderboards.
 
-### 3. [Sonexa (Music Streaming Platform)](https://github.com/Xiao-Harsh/Sonexa)
+### 4. [Sonexa (Music Streaming Platform)](https://github.com/Xiao-Harsh/Sonexa)
 * **Tech:** React, JavaScript, Web Audio API, Responsive UI
 * **About:** A modern music streaming web application featuring audio playback control, dynamic playlist rendering, track searching, and a responsive interface tailored for seamless cross-device music discovery.
 * **Live Demo:** [sonexamusic.vercel.app](https://sonexamusic.vercel.app/)
@@ -53,7 +56,7 @@ My personal portfolio website to showcase my projects, skills, and journey as a 
 
 ### 📊 Stats & Journey Metrics
 * **Academic CGPA:** 9.14 CGPA in B.Tech Computer Science & Engineering.
-* **Problem Solving:** 170+ DSA Problems Solved across competitive coding platforms.
+* **Problem Solving:** 300+ DSA Problems Solved across competitive coding platforms.
 * **LeetCode Streak:** 100+ Days LeetCode Problem Solving Streak.
 * **Active Involvements:** Member of DevCircle (Tech Council) & Business Club (Student Council).
 

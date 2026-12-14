@@ -1,12 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // Remove preload class after page load to enable transitions
-    if (document.readyState === 'complete') {
-        document.body.classList.remove('preload');
-    } else {
-        window.addEventListener('load', () => {
-            document.body.classList.remove('preload');
-        });
-    }
+    window.addEventListener('load', () => document.body.classList.remove('preload'), { once: true });
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     // Common DOM Elements
     const sections = document.querySelectorAll('section[id]');
@@ -17,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cursor = document.querySelector('.cursor');
     const follower = document.querySelector('.cursor-follower');
 
-    if (window.matchMedia("(pointer: fine)").matches) {
+    if (window.matchMedia("(pointer: fine)").matches && !reducedMotion.matches) {
         // Only hide default cursor if JS successfully executes
         document.body.classList.add('has-custom-cursor');
 
@@ -93,13 +87,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.body.classList.remove('cursor-hover');
             }
         }, { passive: true });
-    } else {
-        // Hide cursor elements completely on touch devices
-        if (cursor) cursor.style.display = 'none';
-        if (follower) follower.style.display = 'none';
     }
 
-    // 2. Scroll Reveal Animation Logic
+    // Scroll reveals
     const revealElements = document.querySelectorAll('.reveal');
 
     const revealObserver = new IntersectionObserver((entries, observer) => {
@@ -115,149 +105,58 @@ document.addEventListener('DOMContentLoaded', () => {
         rootMargin: "0px 0px -50px 0px" // Offset a bit to reveal cleanly
     });
 
+    document.body.classList.add("revealing");
     revealElements.forEach(el => {
         revealObserver.observe(el);
     });
 
-    // 3. Smooth scrolling for internal links (excluding open-contact-btn which toggles the modal overlay)
-    document.querySelectorAll('a[href^="#"]:not(.open-contact-btn)').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            const targetId = this.getAttribute('href');
-            if (targetId === '#') return;
-
-            // Immediately clear/update active state on nav links
-            if (targetId === '#contact') {
-                navLinks.forEach(link => link.classList.remove('active'));
-            } else {
-                navLinks.forEach(link => {
-                    link.classList.toggle('active', link.getAttribute('href') === targetId);
-                });
-            }
-
-            if (targetId === '#home') {
-                window.scrollTo({
-                    top: 0,
-                    behavior: 'smooth'
-                });
-                return;
-            }
-
-            if (targetId === '#contact') {
-                window.scrollTo({
-                    top: document.documentElement.scrollHeight,
-                    behavior: 'smooth'
-                });
-                return;
-            }
-
-            const targetElement = document.querySelector(targetId);
-            if (targetElement) {
-                targetElement.scrollIntoView({
-                    behavior: 'smooth'
-                });
-            }
-        });
+    // Native section links preserve hashes, keyboard navigation and browser history.
+    // The inline bootstrap already applied the saved theme before first paint.
+    const themeToggleBtn = document.querySelector('.theme-toggle');
+    function labelTheme() {
+        themeToggleBtn.setAttribute('aria-label', document.body.classList.contains('dark-mode')
+            ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+    labelTheme();
+    themeToggleBtn.addEventListener('click', () => {
+        const dark = document.body.classList.toggle('dark-mode');
+        labelTheme();
+        try {
+            localStorage.setItem('theme', dark ? 'dark' : 'light');
+        } catch { /* Storage may be disabled. */ }
     });
 
-    // 4. Theme Toggle Logic
-    const themeToggleBtn = document.querySelector('.theme-toggle');
-
-    // Safe wrappers for localStorage to prevent security exceptions in private mode
-    const getSavedTheme = () => {
-        try {
-            return localStorage.getItem('theme');
-        } catch (e) {
-            return null;
-        }
-    };
-
-    const saveTheme = (theme) => {
-        try {
-            localStorage.setItem('theme', theme);
-        } catch (e) {
-            // Silence exceptions in private browsing
-        }
-    };
-
-    // Determine initial theme state (default to dark mode on first visit)
-    const savedTheme = getSavedTheme();
-    const shouldBeDark = savedTheme ? savedTheme === 'dark' : true;
-
-    if (shouldBeDark) {
-        document.body.classList.add('dark-mode');
-        if (themeToggleBtn) themeToggleBtn.setAttribute('aria-label', 'Toggle Light Mode');
-    } else {
-        document.body.classList.remove('dark-mode');
-        if (themeToggleBtn) themeToggleBtn.setAttribute('aria-label', 'Toggle Dark Mode');
-    }
-
-    if (themeToggleBtn) {
-        themeToggleBtn.addEventListener('click', () => {
-            document.body.classList.toggle('dark-mode');
-            const isDark = document.body.classList.contains('dark-mode');
-
-            saveTheme(isDark ? 'dark' : 'light');
-
-            if (isDark) {
-                themeToggleBtn.setAttribute('aria-label', 'Toggle Light Mode');
-            } else {
-                themeToggleBtn.setAttribute('aria-label', 'Toggle Dark Mode');
-            }
-        });
-    }
-
-    // 5. Mobile Menu Toggle
     const menuToggleBtn = document.querySelector('.menu-toggle');
-    const navMenu = document.querySelector('nav');
-
-    if (menuToggleBtn && navMenu) {
-        const closeMobileMenu = () => {
-            if (navMenu.classList.contains('open')) {
-                menuToggleBtn.classList.remove('active');
-                navMenu.classList.remove('open');
-                document.body.style.overflow = '';
-            }
-        };
-
-        menuToggleBtn.addEventListener('click', () => {
-            menuToggleBtn.classList.toggle('active');
-            navMenu.classList.toggle('open');
-            // Prevent scrolling on body when menu is open
-            document.body.style.overflow = navMenu.classList.contains('open') ? 'hidden' : '';
-        });
-
-        // Close menu when clicking a link
-        const navMenuLinks = navMenu.querySelectorAll('a');
-        navMenuLinks.forEach(link => {
-            link.addEventListener('click', closeMobileMenu);
-        });
-
-        // Close menu when clicking anywhere outside of it
-        document.addEventListener('click', (e) => {
-            if (navMenu.classList.contains('open') &&
-                !navMenu.contains(e.target) &&
-                !menuToggleBtn.contains(e.target)) {
-                closeMobileMenu();
-            }
-        });
-
-        // Close menu on pressing the Escape key
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeMobileMenu();
-            }
-        });
-
-        // Clean up mobile menu states and release scroll lock if viewport is resized to desktop sizes
-        window.addEventListener('resize', () => {
-            if (window.innerWidth > 900) {
-                closeMobileMenu();
-            }
-        }, { passive: true });
+    const navMenu = document.getElementById('nav-list');
+    function setMenu(open) {
+        if (navMenu.classList.contains('open') === open) return;
+        menuToggleBtn.classList.toggle('active', open);
+        menuToggleBtn.setAttribute('aria-expanded', String(open));
+        navMenu.classList.toggle('open', open);
+        document.body.style.overflow = open ? 'hidden' : '';
+        if (open) navLinks[0].focus({ preventScroll: true });
     }
+    menuToggleBtn.addEventListener('click', () => setMenu(!navMenu.classList.contains('open')));
+    document.addEventListener('click', event => {
+        if (!menuToggleBtn.contains(event.target) &&
+            (!navMenu.contains(event.target) || event.target.closest('a'))) setMenu(false);
+    });
+    document.addEventListener('keydown', event => {
+        if (!navMenu.classList.contains('open')) return;
+        if (event.key === 'Tab') {
+            const items = [...navLinks, menuToggleBtn];
+            const index = items.indexOf(document.activeElement);
+            event.preventDefault();
+            items[(index + (event.shiftKey ? -1 : 1) + items.length) % items.length].focus();
+        }
+        if (event.key === 'Escape') {
+            setMenu(false);
+            menuToggleBtn.focus();
+        }
+    });
+    window.matchMedia('(max-width: 900px)').addEventListener('change', () => setMenu(false));
 
-    // 6. Navigation Active State on Scroll (ScrollSpy with rAF throttling)
+    // Keep the active link in sync with scrolling.
     let isScrollTicking = false;
 
     const updateActiveNav = () => {
@@ -284,15 +183,13 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // Update active class on nav links
-        navLinks.forEach(link => {
-            if (currentSectionId === 'contact' || !currentSectionId) {
-                link.classList.remove('active');
-            } else {
-                link.classList.toggle('active', link.getAttribute('href') === `#${currentSectionId}`);
-            }
-        });
-
+        for (const link of navLinks) {
+            const active = link.hash === '#' + currentSectionId;
+            if (active === link.hasAttribute('aria-current')) continue;
+            link.classList.toggle('active', active);
+            if (active) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+        }
         isScrollTicking = false;
     };
 
@@ -304,434 +201,466 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
     updateActiveNav();
 
-    // 7. Skills Category Filtering
+    // Skills filtering
     const filterPills = document.querySelectorAll('.filter-pill');
     const skillItems = document.querySelectorAll('.skill-item');
 
-    if (filterPills.length > 0 && skillItems.length > 0) {
-        filterPills.forEach(pill => {
-            pill.addEventListener('click', (e) => {
-                e.preventDefault();
-                if (pill.classList.contains('active')) return;
-
-                filterPills.forEach(p => p.classList.remove('active'));
-                pill.classList.add('active');
-
-                const category = pill.getAttribute('data-category');
-
-                skillItems.forEach(item => {
-                    const itemCat = item.getAttribute('data-category');
-                    if (category === 'all' || itemCat === category) {
-                        item.classList.remove('hidden');
-                    } else {
-                        item.classList.add('hidden');
-                    }
-                });
+    filterPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+            const category = pill.dataset.category;
+            filterPills.forEach(button => {
+                button.classList.toggle('active', button === pill);
+                button.setAttribute('aria-pressed', String(button === pill));
+            });
+            skillItems.forEach(item => {
+                item.classList.toggle('hidden', category !== 'all' && item.dataset.category !== category);
             });
         });
-    }
+    });
 
-    // 8. Project Details Modal Logic
+    // Project details
     const projectData = {
-        xiwat: {
-            title: "Xiwat Watch Store",
-            subtitle: "React-based High-Performance E-commerce Frontend",
-            description: "An advanced e-commerce frontend demonstrating optimization patterns, responsive grids, and custom state management mechanisms.",
+        traject: {
+            image: "traject.jpg",
+            preview: "Traject social media analytics and narrative intelligence dashboard mockup",
+            category: "Featured project · Social analytics",
+            subtitle: "One trend, many viewpoints",
+            description: "Two posts can discuss the same event and disagree about what it means. Traject groups related posts, then separates the viewpoints within each trend so an analyst can follow how the conversation changes.",
+            tech: ["Python", "FastAPI", "MiniLM", "HDBSCAN", "React", "Parquet"],
+            githubLink: "https://github.com/Xiao-Harsh/Traject",
+            detail: "Telegram dataset · Project snapshot",
+            sample: `<dl class="project-measures">
+                <div><dt>Posts</dt><dd>10,444+</dd></div>
+                <div><dt>Trends</dt><dd>331</dd></div>
+                <div><dt>Narratives</dt><dd>712</dd></div>
+            </dl>`,
             sections: [
                 {
-                    title: "Key Features & Capabilities",
-                    content: "Built a fully functional checkout process, instant real-time product search, catalog sorting/filtering, and shopping cart logic. Fully optimized for fluid performance with minimum external dependencies."
+                    title: "What belongs together?",
+                    content: "A shared message format lets the pipeline compare posts from Telegram, Discord and Threads. MiniLM represents similar meanings as nearby points. HDBSCAN groups those points into topics, even when the wording differs."
                 },
                 {
-                    title: "Engineering & Architecture Highlights",
-                    content: "Engineered state management from scratch to handle real-time product querying and catalog operations without bloating the bundle. Designed a mobile-first responsive layout utilizing CSS Grid and Flexbox for seamless device support."
+                    title: "Why did a trend move up?",
+                    content: "The console breaks a priority score into factors such as spread and observed reach. Analysts can trace a ranking back to the messages behind it and inspect how distinct viewpoints developed over time."
                 },
                 {
-                    title: "Optimization & Outcomes",
-                    content: "Reduced initial load times by prioritizing standard React components and custom hooks over third-party component libraries. Attained fluid 60fps scrolling and interface transitions."
+                    title: "What might surface next?",
+                    content: "Traject compares snapshots to spot recurring and changing conversations. It tests forecasts against later observations, keeping the evidence available at prediction time separate from what happened afterward."
                 }
-            ],
-            features: [
-                "Custom State Management",
-                "Real-time Catalog Search",
-                "Interactive Shopping Cart",
-                "Mobile-First Grid Layout",
-                "Dynamic Category Filters",
-                "Optimized Bundle Footprint"
-            ],
-            tech: ["React", "JavaScript", "CSS Grid", "State Management", "Vercel"],
+            ]
+        },
+        xiwat: {
+            image: "xiwat.webp?v=2",
+            preview: "Xiwat storefront mockup with a luxury watch collection, featured timepieces and wishlist controls",
+            category: "E-commerce · Watch storefront",
+            subtitle: "A closer look at the dial",
+            description: "Xiwat lets shoppers inspect a watch without losing their place in the collection. Filter the catalog, open a quick view, then save a favorite or add it to the bag.",
+            tech: ["React", "Context API", "Tailwind CSS", "Framer Motion", "Vite"],
             liveLink: "https://xiwat.vercel.app/",
-            githubLink: "https://github.com/Xiao-Harsh/Xiwat"
+            githubLink: "https://github.com/Xiao-Harsh/Xiwat",
+            detail: "From the collection",
+            sample: `<dl class="project-measures catalog-sample">
+                <div><dt>Noir Chrono</dt><dd>₹12,999</dd></div>
+                <div><dt>Argent Silver</dt><dd>₹9,999</dd></div>
+                <div><dt>Gilded Era</dt><dd>₹15,499</dd></div>
+            </dl>`,
+            sections: [
+                {
+                    title: "Browse without starting over",
+                    content: "Search, category filters and sorting narrow the collection. Quick view keeps the product grid in place while a shopper checks the details of an individual watch."
+                },
+                {
+                    title: "A bag that survives a refresh",
+                    content: "React Context keeps the bag and its summary in sync. Local storage restores the selection when the shopper returns. A separate wishlist holds pieces they are still considering."
+                },
+                {
+                    title: "A checkout rehearsal",
+                    content: "The multi-step checkout simulates a purchase without charging a card. A separate admin dashboard gives the store an inventory view."
+                }
+            ]
         },
         retrokey: {
-            title: "Retrokey",
-            subtitle: "Java-based Typing Challenger & OOP Showcase",
-            description: "A robust desktop application designed to challenge and train typing speed, utilizing proper Object-Oriented principles and localized state persistence.",
+            image: "retrokey.webp",
+            preview: "Three lavender keycaps spelling KEY reflected in a mirror",
+            category: "Desktop game · Mirror typing",
+            subtitle: "Read forward. Type backward.",
+            description: "RetroKey asks you to reverse each word before you type it. The game tracks speed and accuracy as you play, with a choice of fixed or adaptive difficulty.",
+            tech: ["Java 17", "Swing", "JDBC", "MySQL", "Servlets", "JSP"],
+            githubLink: "https://github.com/Xiao-Harsh/RetroKey",
+            detail: "Try a round",
+            sample: `<div class="typing-sample">
+                <label for="mirror-word">Type <strong>RETRO</strong> backward</label>
+                <input id="mirror-word" maxlength="5" autocomplete="off" spellcheck="false"
+                    autocapitalize="characters" placeholder="5 letters" aria-describedby="mirror-result">
+                <output id="mirror-result" for="mirror-word" aria-live="polite"></output>
+            </div>`,
             sections: [
                 {
-                    title: "Key Features & Capabilities",
-                    content: "Implements real-time CPM (Characters Per Minute) and WPM (Words Per Minute) calculation engines. Features a dynamic typing UI, custom vocabulary datasets, and persistent user stat history."
+                    title: "One rule, three levels",
+                    content: "The engine reverses the target word and checks the answer without regard to case. Each difficulty has its own scoring strategy, so the same input rule works across all three levels."
                 },
                 {
-                    title: "Engineering & Architecture Highlights",
-                    content: "Engineered using clean Java OOP practices, emphasizing inheritance, polymorphism, and modular architectures. Organized components to avoid memory leaks by managing lifecycle states and facilitating garbage collection."
+                    title: "A game with two interfaces",
+                    content: "The desktop game runs in Swing with Cyberpunk, Vaporwave and Matrix themes. A separate web console lets administrators edit the word bank and review results, with both interfaces using MySQL."
                 },
                 {
-                    title: "Database Optimization",
-                    content: "Integrated optimized SQL queries to load and persist user game logs, high scores, and typing history instantly. Normalized data models for local offline storage stability."
+                    title: "Project credits",
+                    content: "Built by Manish Kumar and Harsh Kumar."
                 }
-            ],
-            features: [
-                "Real-time WPM/CPM Tracker",
-                "SQL State Persistence",
-                "OOP Software Architecture",
-                "Garbage Collection Optimization",
-                "Leaderboards & Stats",
-                "Custom Difficulty Levels"
-            ],
-            tech: ["Java", "SQL", "OOP", "Data Structures", "Garbage Collection"],
-            liveLink: null,
-            githubLink: "https://github.com/Xiao-Harsh/RetroKey"
+            ]
         },
         sonexa: {
-            title: "Sonexa",
-            subtitle: "Decentralized Music Player & High-Performance Audio Gateway",
-            description: "A modern web-based music streaming platform built on the Audius Music Protocol, integrating custom node failover routing and low-latency Redis caching.",
+            image: "sonexa.webp",
+            preview: "Translucent coral vinyl emerging from a sleeve embossed with a waveform",
+            category: "Music streaming · Audius",
+            subtitle: "Keep the queue playing",
+            description: "Start a track, search for another artist, then rearrange a playlist. Sonexa keeps the player mounted as you move between pages, so the next song stays in reach.",
+            tech: ["React 19", "TypeScript", "Zustand", "Spring Boot", "Redis", "MySQL"],
+            liveLink: "https://sonexamusic.vercel.app/",
+            githubLink: "https://github.com/Xiao-Harsh/Sonexa",
+            detail: "How long Sonexa caches each result",
+            sample: `<dl class="cache-sample">
+                <div><dt>Search</dt><dd><meter value="10" max="60" aria-label="Search cache in minutes"></meter>10 min</dd></div>
+                <div><dt>Trending</dt><dd><meter value="15" max="60" aria-label="Trending cache in minutes"></meter>15 min</dd></div>
+                <div><dt>Track details</dt><dd><meter value="60" max="60" aria-label="Track cache in minutes"></meter>60 min</dd></div>
+            </dl>`,
             sections: [
                 {
-                    title: "Key Features & Capabilities",
-                    content: "Delivers decentralized audio playback with secure JWT user authentication, dynamic playlist queueing, real-time track search, and automatic discovery node routing."
+                    title: "One player across the library",
+                    content: "Zustand connects the queue, the expanded player and media controls. Listeners can revisit recent tracks, save favorites and reorder songs in a playlist without leaving the current session."
                 },
                 {
-                    title: "Engineering & Architecture Highlights",
-                    content: "Built a background routing service in Java that regularly pings Audius network bootstrap nodes, caches active discovery instances in Redis, and dynamically reroutes API requests to bypass offline or slow nodes."
-                },
-                {
-                    title: "Optimization & Performance",
-                    content: "Utilized Redis caching for search queries, trending charts, and track details to reduce external API requests and deliver near-instantaneous audio playback start times."
+                    title: "When a discovery server goes quiet",
+                    content: "The Spring Boot service refreshes its pool of Audius discovery servers every 30 minutes. If one server fails, the service tries another. If Redis is unavailable, it can still query Audius directly."
                 }
-            ],
-            features: [
-                "Audius Protocol Audio Streaming",
-                "Automated Node Failover Routing",
-                "Redis Query & Chart Caching",
-                "Expandable Animated Music Player",
-                "Spring Security & JWT Authentication",
-                "Zustand State Synchronization"
-            ],
-            tech: ["React 19", "TypeScript", "Spring Boot", "Redis", "MySQL", "Tailwind CSS"],
-            liveLink: "https://sonexamusic.vercel.app/",
-            githubLink: "https://github.com/Xiao-Harsh/Sonexa"
+            ]
         }
     };
 
     const projectModal = document.getElementById('project-modal');
-    const openProjectBtns = document.querySelectorAll('.project-details-btn');
-    const closeProjectModalBtn = document.querySelector('.close-project-modal');
-    const projectModalTitle = document.getElementById('project-modal-title');
-    const projectModalBody = document.querySelector('.project-modal-body');
-    let projectTriggerElement = null;
+    const projectPage = projectModal.querySelector('.project-modal-box');
+    const projectPanel = projectPage.querySelector('.project-panel');
+    const projectBody = projectModal.querySelector('.project-modal-body');
+    const projectContent = projectBody.querySelector('.project-content');
+    const projectTitle = document.getElementById('project-modal-title');
+    const closeProject = projectModal.querySelector('.close-project-modal');
+    const projectTabs = [...document.querySelectorAll('.project-details-btn')];
+    const cover = document.querySelector('.folder-cover');
+    const background = document.querySelectorAll('body > header, body > main, .skip-link');
+    let trigger, currentIndex;
+    const folderAnimations = [];
+    let closing = false;
 
-    const openProjectModal = (projectId) => {
-        projectTriggerElement = document.activeElement;
-        const data = projectData[projectId];
-        if (!data) return;
+    function renderProject(index) {
+        currentIndex = (index + projectTabs.length) % projectTabs.length;
+        const tab = projectTabs[currentIndex];
+        const data = projectData[tab.dataset.project];
+        projectModal.dataset.project = tab.dataset.project;
+        projectTitle.textContent = tab.textContent.trim();
+        const link = (url, label) => url ? `
+            <a href="${url}" target="_blank" rel="noopener noreferrer" class="contact-btn">
+                ${label} <span aria-hidden="true">↗</span>
+            </a>` : '';
 
-        projectModalTitle.textContent = data.title;
-        projectModalBody.classList.remove('is-scrolling');
-
-        // Build features list HTML
-        let featuresHtml = '';
-        if (data.features && data.features.length > 0) {
-            featuresHtml = `
-                <div class="project-modal-section">
-                    <h3 class="project-modal-section-title">Key Features</h3>
-                    <ul class="project-features-list">
-                        ${data.features.map(f => `<li>${f}</li>`).join('')}
-                    </ul>
-                </div>
-            `;
-        }
-
-        // Build tech stack tags HTML
-        let techHtml = '';
-        if (data.tech && data.tech.length > 0) {
-            techHtml = `
-                <div class="project-modal-section">
-                    <h3 class="project-modal-section-title">Technologies Used</h3>
+        projectContent.innerHTML = `
+            <div class="project-overview">
+                <a class="project-preview" href="${data.liveLink || data.githubLink}" target="_blank" rel="noopener noreferrer">
+                    <img src="assets/images/${data.image}" width="1448" height="1086"
+                         alt="${data.preview}" decoding="async">
+                </a>
+                <div>
+                    <p class="project-category">${data.category}</p>
+                    <h3>${data.subtitle}</h3>
+                    <p class="project-modal-text">${data.description}</p>
                     <div class="project-tech-tags">
                         ${data.tech.map(t => `<span class="tech-pill">${t}</span>`).join('')}
                     </div>
+                    <div class="project-modal-links">
+                        ${link(data.liveLink, 'View Live')}
+                        ${link(data.githubLink, 'Source Code')}
+                    </div>
                 </div>
-            `;
-        }
-
-        // Build sections HTML
-        let sectionsHtml = '';
-        data.sections.forEach(sec => {
-            sectionsHtml += `
-                <div class="project-modal-section">
-                    <h3 class="project-modal-section-title">${sec.title}</h3>
-                    <p class="project-modal-text">${sec.content}</p>
-                </div>
-            `;
-        });
-
-        // Build links HTML
-        let linksHtml = '';
-        if (data.liveLink || data.githubLink) {
-            linksHtml = `<div class="project-modal-links">`;
-            if (data.liveLink) {
-                linksHtml += `
-                    <a href="${data.liveLink}" target="_blank" rel="noopener noreferrer" class="contact-btn">
-                        View Live
-                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 0.4rem;" aria-hidden="true">
-                            <line x1="7" y1="17" x2="17" y2="7"></line>
-                            <polyline points="7 7 17 7 17 17"></polyline>
-                        </svg>
-                    </a>
-                `;
-            }
-            if (data.githubLink) {
-                linksHtml += `
-                    <a href="${data.githubLink}" target="_blank" rel="noopener noreferrer" class="contact-btn" style="background-color: var(--card-bg); color: var(--text-color); border: 1px solid var(--border-color);">
-                        Source Code
-                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 0.4rem;" aria-hidden="true">
-                            <line x1="7" y1="17" x2="17" y2="7"></line>
-                            <polyline points="7 7 17 7 17 17"></polyline>
-                        </svg>
-                    </a>
-                `;
-            }
-            linksHtml += `</div>`;
-        }
-
-        projectModalBody.innerHTML = `
-            <div class="project-modal-scroll-inner">
-                <div class="project-modal-subtitle">${data.subtitle}</div>
-                <p class="project-modal-text">${data.description}</p>
-                ${featuresHtml}
-                ${sectionsHtml}
-                ${techHtml}
-                ${linksHtml}
             </div>
+            <section class="project-sample">
+                <h3>${data.detail}</h3>
+                ${data.sample}
+            </section>
+            ${data.sections.map(section => `
+                <div class="project-modal-section">
+                    <h3 class="project-modal-section-title">${section.title}</h3>
+                    <p class="project-modal-text">${section.content}</p>
+                </div>`).join('')}
         `;
+        projectBody.scrollTop = 0;
+    }
 
-        const triggerBtn = document.querySelector(`.project-details-btn[data-project="${projectId}"]`);
-        if (triggerBtn) {
-            triggerBtn.setAttribute('aria-expanded', 'true');
+    projectContent.addEventListener('input', event => {
+        if (event.target.id !== 'mirror-word') return;
+        const value = event.target.value.toUpperCase();
+        const answer = 'ORTER';
+        document.getElementById('mirror-result').textContent = !value ? ''
+            : value === answer ? 'Correct!' : answer.startsWith(value) ? 'Keep going' : 'Try again';
+    });
+
+    // Use one timeline for the lift, the handoff to the full page and the return.
+    // Re-measure on close so navigation and viewport changes land in the right slot.
+    function animateFolder(tab, returning = false) {
+        const sheet = tab.parentElement;
+        const pocket = sheet.parentElement.getBoundingClientRect();
+        const source = sheet.getBoundingClientRect();
+        const target = projectPage.getBoundingClientRect();
+        const label = tab.getBoundingClientRect();
+        const title = projectTitle.getBoundingClientRect();
+        const color = getComputedStyle(sheet).color;
+        const top = pocket.top + sheet.offsetTop;
+        const start = source.top - top;
+        const extension = Math.max(0, Math.min(label.height * 1.6, pocket.bottom - top - source.height - 18));
+        const height = source.height + extension;
+        // Clear the other tabs before bringing the page in front of the cover.
+        const clearance = top - siteHeader.getBoundingClientRect().bottom - 8;
+        const lift = Math.max(0, Math.min(clearance, height + sheet.offsetTop - 10));
+        const side = (label.left + label.width / 2 - source.left) / source.width - .5;
+        const tilt = side * 4;
+        const scale = source.width / target.width;
+        const dx = source.left + source.width / 2 - target.left - target.width / 2;
+        const dy = top - lift - target.top;
+        const tabX = (label.left - source.left + label.width / 2) / scale - title.width / 2;
+        const crop = Math.max(0, target.height - height / scale);
+        const glide = 'cubic-bezier(.32,0,.18,1)';
+        const timing = { duration: returning ? 860 : 940, direction: returning ? 'reverse' : 'normal', fill: 'both' };
+        const play = (element, frames) => folderAnimations.push(element.animate(frames, timing));
+
+        sheet.style.setProperty('--extension', extension + 'px');
+        sheet.classList.add('extracting');
+        play(sheet, [
+            { transform: `translateY(${start}px) rotate(0deg)`, easing: 'cubic-bezier(.32,0,.32,1)' },
+            { transform: `translateY(-${lift}px) rotate(${tilt}deg)`, offset: .44, opacity: 1 },
+            { opacity: 0, offset: .50 },
+            { transform: `translateY(-${lift}px) rotate(${tilt}deg)`, opacity: 0 }
+        ]);
+        // Fade out the printed label before its larger counterpart appears.
+        play(tab, [
+            { opacity: 1, offset: .30 },
+            { opacity: 0, offset: .38 },
+            { opacity: 0 }
+        ]);
+        play(cover, [
+            { translate: '0 0', easing: 'ease-in-out' },
+            { translate: '0 7px', offset: .32, easing: 'ease-in-out' },
+            { translate: '0 0', offset: .65 }
+        ]);
+        play(projectModal.querySelector('.project-backdrop'), [
+            { opacity: 0 },
+            { opacity: 0, offset: .22, easing: 'ease-in-out' },
+            { opacity: 1, offset: .69 }
+        ]);
+
+        // Match the paper's size, tab position and color before revealing the details.
+        const pickup = {
+            transform: `translate(${dx}px, ${dy}px) rotate(${tilt}deg) scale(${scale})`,
+            clipPath: `inset(0 0 ${crop}px 0 round 18px)`
+        };
+        play(projectPage, [
+            { ...pickup, opacity: 0 },
+            { ...pickup, opacity: 0, offset: .35 },
+            { ...pickup, opacity: 1, offset: .46, easing: glide },
+            { transform: 'none', clipPath: 'inset(-90px round 0px)', opacity: 1 }
+        ]);
+        const foldedTitle = { transform: `translateX(${tabX}px)`, backgroundColor: color, color: '#13283b' };
+        play(projectTitle, [
+            foldedTitle,
+            { ...foldedTitle, offset: .46, easing: glide },
+            { transform: 'none', backgroundColor: 'var(--paper)', color: 'var(--ink)' }
+        ]);
+        play(projectPanel, [
+            { backgroundColor: color, borderTopLeftRadius: '22px' },
+            { backgroundColor: color, borderTopLeftRadius: '22px', offset: .46, easing: glide },
+            { backgroundColor: 'var(--paper)', borderTopLeftRadius: '0px' }
+        ]);
+        for (const element of [projectContent, projectModal.querySelector('.project-controls')]) {
+            play(element, [
+                { opacity: 0, transform: 'translateY(10px)' },
+                { opacity: 0, transform: 'translateY(10px)', offset: .67, easing: 'ease-out' },
+                { opacity: 1, transform: 'none' }
+            ]);
         }
+    }
 
-        projectModal.classList.add('active');
+    function clearFolderMotion() {
+        folderAnimations.forEach(animation => {
+            animation.onfinish = null;
+            animation.cancel();
+        });
+        folderAnimations.length = 0;
+        const sheet = document.querySelector('.project-sheet.extracting');
+        if (sheet) {
+            sheet.classList.remove('extracting');
+            sheet.style.removeProperty('--extension');
+        }
+    }
+
+    function openProject(button, index) {
+        if (trigger) return;
+        trigger = button;
+        trigger.setAttribute('aria-expanded', 'true');
         document.body.style.overflow = 'hidden';
-
-        setTimeout(() => {
-            if (closeProjectModalBtn) closeProjectModalBtn.focus();
-        }, 100);
-    };
-
-    const closeProjectModal = () => {
-        if (projectModal) {
-            projectModal.classList.remove('active');
-            document.body.style.overflow = '';
-            openProjectBtns.forEach(btn => btn.setAttribute('aria-expanded', 'false'));
-            if (projectTriggerElement) {
-                projectTriggerElement.focus();
-            }
-            setTimeout(() => {
-                projectModalBody.innerHTML = '';
-                projectModalBody.classList.remove('is-scrolling');
-            }, 300);
+        projectModal.classList.add('active');
+        // The scroll region needs a layout box before renderProject resets it.
+        renderProject(index);
+        if (!reducedMotion.matches) {
+            animateFolder(projectTabs[index]);
+            folderAnimations[0].onfinish = () => {
+                if (!closing) clearFolderMotion();
+            };
         }
-    };
-
-    openProjectBtns.forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.preventDefault();
-            const projectId = btn.getAttribute('data-project');
-            openProjectModal(projectId);
-        });
-    });
-
-    if (closeProjectModalBtn) {
-        closeProjectModalBtn.addEventListener('click', closeProjectModal);
+        closeProject.focus({ preventScroll: true });
+        background.forEach(element => element.inert = true);
     }
 
-    if (projectModal) {
-        projectModal.addEventListener('click', (e) => {
-            if (e.target === projectModal) {
-                closeProjectModal();
+    async function dismissProject() {
+        if (!trigger || closing) return;
+        closing = true;
+        if (!reducedMotion.matches) {
+            const motion = folderAnimations[0];
+            const tab = projectTabs[currentIndex];
+            if (!motion || motion.playState === 'finished' || !tab.closest('.extracting')) {
+                clearFolderMotion();
+                animateFolder(tab, true);
+                await folderAnimations[0].finished;
+            } else if (motion.currentTime > 0) {
+                // An early Escape should retrace only the distance already travelled.
+                folderAnimations.forEach(animation => animation.reverse());
+                await motion.finished;
             }
-        });
-        projectModal.addEventListener('keydown', (e) => {
-            if (e.key === 'Tab') {
-                const focusables = projectModal.querySelectorAll('button, a, [tabindex="0"]');
-                if (focusables.length > 0) {
-                    const first = focusables[0];
-                    const last = focusables[focusables.length - 1];
-                    if (e.shiftKey && document.activeElement === first) {
-                        last.focus();
-                        e.preventDefault();
-                    } else if (!e.shiftKey && document.activeElement === last) {
-                        first.focus();
-                        e.preventDefault();
-                    }
-                }
-            }
-        });
+        }
+        clearFolderMotion();
+        projectModal.classList.remove('active');
+        projectContent.replaceChildren();
+        document.body.style.overflow = '';
+        background.forEach(element => element.inert = false);
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.focus({ preventScroll: true });
+        trigger = null;
+        closing = false;
     }
 
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            closeProjectModal();
-        }
+    projectTabs.forEach((tab, index) => tab.addEventListener('click', () => openProject(tab, index)));
+    cover.addEventListener('click', () => openProject(cover, 0));
+    closeProject.addEventListener('click', dismissProject);
+    projectModal.addEventListener('click', event => {
+        if (event.target === projectModal) dismissProject();
     });
+    projectModal.querySelectorAll('[data-step]').forEach(button => {
+        button.addEventListener('click', () => {
+            if (closing) return;
+            const step = Number(button.dataset.step);
+            renderProject(currentIndex + step);
+            if (!reducedMotion.matches) {
+                projectContent.animate([
+                    { opacity: .4, transform: `translateX(${step * 12}px)` },
+                    { opacity: 1, transform: 'none' }
+                ], { duration: 280, easing: 'ease-out' });
+            }
+        });
+    });
+    document.addEventListener('keydown', event => {
+        if (trigger && event.key === 'Escape') dismissProject();
+    });
+    // Both dialogs keep keyboard navigation inside the currently visible controls.
+    function trapTab(event) {
+        if (event.key !== 'Tab') return;
+        const controls = [...event.currentTarget.querySelectorAll('button:enabled, a[href], input:enabled, textarea, [tabindex="0"]')]
+            .filter(el => el.getClientRects().length);
+        const first = controls[0], last = controls[controls.length - 1];
+        if (!first || (event.shiftKey ? document.activeElement === first : document.activeElement === last)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first)?.focus();
+        }
+    }
+    projectModal.addEventListener('keydown', trapTab);
 
-    // 10. Contact Modal & Web3Forms AJAX Handler
     const contactModal = document.getElementById('contact-modal');
-    const openContactModalBtns = document.querySelectorAll('.open-contact-btn');
-    const closeContactModalBtn = contactModal ? contactModal.querySelector('.close-modal') : null;
+    const contactButton = document.querySelector('.open-contact-btn');
+    const closeContactModalBtn = contactModal.querySelector('.close-modal');
     const contactForm = document.getElementById('contact-form');
     const modalHeader = document.getElementById('modal-header');
     const successMessage = document.getElementById('success-message');
-    let contactTriggerElement = null;
+    const errorMessage = document.getElementById('form-error');
+    const submitBtn = contactForm.querySelector('.submit-btn');
+    let closeTimer;
+    let submission;
 
-    const resetContactModal = () => {
-        if (contactForm) {
-            contactForm.reset();
-            contactForm.style.display = 'flex';
-        }
-        if (modalHeader) modalHeader.style.display = 'flex';
-        if (successMessage) successMessage.style.display = 'none';
-    };
-
-    const openContactModal = () => {
-        if (!contactModal) return;
-        contactTriggerElement = document.activeElement;
+    function openContactModal(event) {
+        event.preventDefault();
+        contactForm.reset();
+        contactForm.style.display = modalHeader.style.display = 'flex';
+        successMessage.style.display = 'none';
+        errorMessage.hidden = true;
         contactModal.classList.add('active');
         document.body.style.overflow = 'hidden';
-        setTimeout(() => {
-            if (closeContactModalBtn) closeContactModalBtn.focus();
-        }, 100);
-    };
+        background.forEach(element => element.inert = true);
+        closeContactModalBtn.focus();
+    }
 
-    const closeContactModal = () => {
-        if (!contactModal) return;
+    function closeContactModal() {
+        clearTimeout(closeTimer);
+        submission = null;
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Message';
         contactModal.classList.remove('active');
         document.body.style.overflow = '';
-        if (contactTriggerElement) {
-            contactTriggerElement.focus();
-        }
-        setTimeout(resetContactModal, 300);
-    };
+        background.forEach(element => element.inert = false);
+        contactButton.focus({ preventScroll: true });
+    }
 
-    openContactModalBtns.forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.preventDefault();
-            openContactModal();
-        });
-        btn.addEventListener('keydown', (e) => {
-            if (e.key === ' ' || e.key === 'Enter') {
-                e.preventDefault();
-                openContactModal();
-            }
-        });
+    contactButton.addEventListener('click', openContactModal);
+    contactButton.addEventListener('keydown', event => {
+        if (event.key === ' ') openContactModal(event);
+    });
+    closeContactModalBtn.addEventListener('click', closeContactModal);
+    contactModal.addEventListener('click', event => {
+        if (event.target === contactModal) closeContactModal();
+    });
+    contactModal.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeContactModal();
+        else trapTab(event);
     });
 
-    if (closeContactModalBtn) {
-        closeContactModalBtn.addEventListener('click', closeContactModal);
-    }
+    contactForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (submission) return;
+        const request = submission = Symbol();
+        errorMessage.hidden = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+        const accessKey = "082523a5-2427-420c-81a9-599185e5f82c";
 
-    if (contactModal) {
-        contactModal.addEventListener('click', (e) => {
-            if (e.target === contactModal) {
-                closeContactModal();
+        const formData = Object.fromEntries(new FormData(contactForm));
+        try {
+            const response = await fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({ access_key: accessKey, ...formData })
+            });
+            if (!response.ok || !(await response.json()).success) throw new Error('Submission failed');
+            if (request !== submission) return;
+            contactForm.style.display = modalHeader.style.display = 'none';
+            successMessage.style.display = 'flex';
+            successMessage.focus();
+            closeTimer = setTimeout(closeContactModal, 2500);
+        } catch {
+            if (request !== submission) return;
+            errorMessage.hidden = false;
+            errorMessage.textContent = 'Could not send your message. Please try again or email ' + contactButton.textContent.trim() + '.';
+        } finally {
+            if (request === submission) {
+                submission = null;
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Send Message';
             }
-        });
-
-        contactModal.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeContactModal();
-                return;
-            }
-            if (e.key === 'Tab') {
-                const focusables = contactModal.querySelectorAll('button, input, textarea');
-                if (focusables.length > 0) {
-                    const first = focusables[0];
-                    const last = focusables[focusables.length - 1];
-                    if (e.shiftKey && document.activeElement === first) {
-                        last.focus();
-                        e.preventDefault();
-                    } else if (!e.shiftKey && document.activeElement === last) {
-                        first.focus();
-                        e.preventDefault();
-                    }
-                }
-            }
-        });
-    }
-
-    if (contactForm) {
-        contactForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-
-            const submitBtn = contactForm.querySelector('.submit-btn');
-            const originalBtnText = submitBtn ? submitBtn.textContent : 'Send Message';
-            if (submitBtn) {
-                submitBtn.textContent = 'Sending...';
-                submitBtn.disabled = true;
-            }
-
-            const accessKey = "ee1c8836-6339-4efd-bc8e-04c246818ec1";
-
-            const formData = {
-                access_key: accessKey,
-                name: document.getElementById('name') ? document.getElementById('name').value : '',
-                email: document.getElementById('email') ? document.getElementById('email').value : '',
-                message: document.getElementById('message') ? document.getElementById('message').value : ''
-            };
-
-            fetch("https://api.web3forms.com/submit", {
-                method: "POST",
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify(formData)
-            })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        contactForm.style.display = 'none';
-                        if (modalHeader) modalHeader.style.display = 'none';
-
-                        if (successMessage) {
-                            successMessage.style.display = 'flex';
-                            successMessage.style.opacity = 0;
-                            setTimeout(() => successMessage.style.opacity = 1, 10);
-                        }
-
-                        setTimeout(() => {
-                            closeContactModal();
-                        }, 2500);
-                    } else {
-                        throw new Error(data.message || "Failed to submit form");
-                    }
-                })
-                .catch(error => {
-                    console.error("Submission Error:", error);
-                    alert("Please add your Web3Forms Access Key to the code, or check your internet connection.");
-                })
-                .finally(() => {
-                    if (submitBtn) {
-                        submitBtn.textContent = originalBtnText;
-                        submitBtn.disabled = false;
-                    }
-                });
-        });
-    }
-
+        }
+    });
 });
-

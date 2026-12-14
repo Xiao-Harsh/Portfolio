@@ -5,21 +5,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Harsh Kumar | Developer Portfolio</title>
-    <meta name="description" content="Computer Science student passionate about Java, problem solving, and software development.">
-    <meta name="keywords" content="Harsh Kumar, Java, DSA, Problem Solving, Computer Science student, Portfolio">
+    <meta name="description" content="Explore Harsh Kumar's Java and web projects, including Traject social analytics, Xiwat, RetroKey and Sonexa, plus skills, education and contact details.">
 
     <meta name="author" content="Harsh Kumar">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://xiao-harsh.github.io/Portfolio/">
+    <link rel="canonical" href="https://xiaoharsh.me/">
 
     <!-- Open Graph (LinkedIn, WhatsApp, Facebook, Discord, Slack) -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://xiao-harsh.github.io/Portfolio/">
+    <meta property="og:url" content="https://xiaoharsh.me/">
     <meta property="og:title" content="Harsh Kumar | Developer Portfolio">
-    <meta property="og:description" content="Computer Science student passionate about Java, problem solving, and software development.">
-    <meta property="og:image" content="https://xiao-harsh.github.io/Portfolio/assets/images/share.png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
+    <meta property="og:description" content="Explore Harsh Kumar's Java and web projects, including Traject social analytics, Xiwat, RetroKey and Sonexa, plus skills, education and contact details.">
+    <meta property="og:image" content="https://xiaoharsh.me/assets/images/share.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="2944">
+    <meta property="og:image:height" content="1656">
     <meta property="og:site_name" content="Harsh Kumar Portfolio">
     <meta property="og:locale" content="en_US">
 
@@ -28,13 +28,31 @@
     <meta name="twitter:site" content="@imharshsingh_">
     <meta name="twitter:creator" content="@imharshsingh_">
     <meta name="twitter:title" content="Harsh Kumar | Developer Portfolio">
-    <meta name="twitter:description" content="Computer Science student passionate about Java, problem solving, and software development.">
-    <meta name="twitter:image" content="https://xiao-harsh.github.io/Portfolio/assets/images/share.png">
+    <meta name="twitter:description" content="Explore Harsh Kumar's Java and web projects, including Traject social analytics, Xiwat, RetroKey and Sonexa, plus skills, education and contact details.">
+    <meta name="twitter:image" content="https://xiaoharsh.me/assets/images/share.jpg">
 
-    <link rel="stylesheet" href="assets/css/style.css?v=71">
-    <link rel="preload" href="assets/images/profile.png" as="image" type="image/png">
-    <link rel="preload" href="assets/fonts/bebas-neue.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="preload" href="assets/fonts/inter-400.ttf" as="font" type="font/ttf" crossorigin>
+    <meta property="og:image:alt" content="Harsh Kumar's developer portfolio">
+    <meta name="twitter:image:alt" content="Harsh Kumar's developer portfolio">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": "https://xiaoharsh.me/",
+        "mainEntity": {
+            "@type": "Person",
+            "name": "Harsh Kumar",
+            "url": "https://xiaoharsh.me/",
+            "image": "https://xiaoharsh.me/assets/images/profile.webp",
+            "sameAs": ["https://github.com/Xiao-Harsh", "https://www.linkedin.com/in/harsh-kumar06newdelhi/"],
+            "knowsAbout": ["Java", "Data structures and algorithms", "Web development"]
+        }
+    }
+    </script>
+
+    <link rel="stylesheet" href="assets/css/style.css?v=84">
+
+    <link rel="preload" href="assets/fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="icon" type="image/png" href="favicon.png">
 </head>
 
@@ -54,11 +72,12 @@
 
     <div class="gradient-bg"></div>
 
+    <a class="skip-link" href="#main">Skip to content</a>
     <header>
         <a href="#home" class="logo" aria-label="Harsh Kumar Portfolio Home">Portfolio</a>
-        <nav id="nav-list">
+        <nav id="nav-list" aria-label="Main">
             <ul>
-                <li><a href="#home" class="active">Home</a></li>
+                <li><a href="#home" class="active" aria-current="location">Home</a></li>
                 <li><a href="#works">Works</a></li>
                 <li><a href="#about">About</a></li>
                 <li><a href="#journey">Journey</a></li>
@@ -85,7 +104,7 @@
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
                 </svg>
             </button>
-            <button class="menu-toggle" aria-label="Toggle Navigation">
+            <button class="menu-toggle" aria-label="Toggle navigation" aria-controls="nav-list" aria-expanded="false">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -93,10 +112,10 @@
         </div>
     </header>
 
-    <main>
-        <h1 class="visually-hidden">Harsh Kumar | Developer Portfolio</h1>
+    <main id="main" tabindex="-1">
+        <h1 id="home-title" class="visually-hidden">Harsh Kumar | Developer Portfolio</h1>
         <!-- HERO SECTION -->
-        <section id="home" class="hero">
+        <section id="home" aria-labelledby="home-title" class="hero">
 
             <div class="hero-middle">
                 <div class="availability-badge reveal fade-up" style="--delay: 0.1s">
@@ -112,7 +131,8 @@
             </div>
 
             <div class="profile-container">
-                <img src="assets/images/profile.png" alt="Harsh" class="profile-img" width="2556" height="4108"
+                <img src="assets/images/profile.webp" srcset="assets/images/profile-640.webp 639w, assets/images/profile.webp 1244w"
+                    sizes="53vh" alt="Harsh Kumar" class="profile-img" width="1244" height="2000"
                     decoding="async" fetchpriority="high">
                 <div class="fade-bottom"></div>
             </div>
@@ -128,9 +148,9 @@
         </section>
 
         <!-- ABOUT SECTION -->
-        <section id="about" class="about section-padding">
+        <section id="about" aria-labelledby="about-title" class="about section-padding">
             <div class="section-container reveal fade-up">
-                <h2 class="section-title">About Me</h2>
+                <h2 id="about-title" class="section-title">About Me</h2>
                 <div class="about-grid">
                     <div class="about-text">
                         <p class="about-paragraph">I am <strong>Harsh Kumar</strong>, a 3rd-year B.Tech Computer Science
@@ -145,7 +165,7 @@
                         </p>
                     </div>
                     <div class="about-illustration-container">
-                        <img src="assets/images/abtt.svg" alt="Developer Animation" class="about-illustration"
+                        <img src="assets/images/abtt.svg" alt="" class="about-illustration"
                             width="950" height="847" loading="lazy" decoding="async">
                     </div>
                 </div>
@@ -153,91 +173,91 @@
         </section>
 
         <!-- SKILLS SECTION -->
-        <section id="skills" class="skills section-padding">
+        <section id="skills" aria-labelledby="skills-title" class="skills section-padding">
             <div class="section-container">
-                <h2 class="section-title reveal fade-up">My Skills</h2>
-                <p class="large-text reveal fade-up" style="--delay: 0.1s; margin-bottom: 2.5rem;">Tools and
+                <h2 id="skills-title" class="section-title reveal fade-up">My Skills</h2>
+                <p class="large-text reveal fade-up" style="--delay: 0.1s;">Tools and
                     technologies
                     I have experience with and use to build projects.</p>
 
                 <!-- Category Filter Pills -->
-                <div class="skills-filter reveal fade-up" style="--delay: 0.2s">
-                    <button class="filter-pill active" data-category="all">All</button>
-                    <button class="filter-pill" data-category="languages">Languages</button>
-                    <button class="filter-pill" data-category="web">Web</button>
-                    <button class="filter-pill" data-category="database">Database</button>
-                    <button class="filter-pill" data-category="tools">Tools</button>
+                <div class="skills-filter reveal fade-up" role="group" aria-label="Filter skills" style="--delay: 0.2s">
+                    <button class="filter-pill active" aria-pressed="true" data-category="all">All</button>
+                    <button class="filter-pill" aria-pressed="false" data-category="languages">Languages</button>
+                    <button class="filter-pill" aria-pressed="false" data-category="web">Web</button>
+                    <button class="filter-pill" aria-pressed="false" data-category="database">Database</button>
+                    <button class="filter-pill" aria-pressed="false" data-category="tools">Tools</button>
                 </div>
 
                 <!-- Skills Grid -->
                 <div class="skills-grid reveal fade-up" style="--delay: 0.3s">
                     <!-- Languages -->
-                    <div class="skill-item" data-category="languages" data-tooltip="Core Language | 170+ DSA Solved">
-                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg"
+                    <div class="skill-item" data-category="languages" data-tooltip="Core Language | 300+ DSA Solved">
+                        <img src="assets/images/skills/java.svg"
                             alt="Java" aria-hidden="true" width="80" height="80" loading="lazy" decoding="async">
                         <span>Java</span>
                     </div>
                     <div class="skill-item" data-category="languages"
                         data-tooltip="Structures & Low-Level Memory Logic">
-                        <img src="https://cdn.simpleicons.org/c/00599C" alt="C" aria-hidden="true" width="80"
+                        <img src="assets/images/skills/c.svg" alt="C" aria-hidden="true" width="80"
                             height="80" loading="lazy" decoding="async">
                         <span>C</span>
                     </div>
                     <div class="skill-item" data-category="languages" data-tooltip="Automation Scripting & Algorithms">
-                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg"
+                        <img src="assets/images/skills/python.svg"
                             alt="Python" aria-hidden="true" width="80" height="80" loading="lazy" decoding="async">
                         <span>Python</span>
                     </div>
 
                     <!-- Web -->
                     <div class="skill-item" data-category="web" data-tooltip="Semantic Page Layouts">
-                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg"
+                        <img src="assets/images/skills/html5.svg"
                             alt="HTML" aria-hidden="true" width="80" height="80" loading="lazy" decoding="async">
                         <span>HTML</span>
                     </div>
                     <div class="skill-item" data-category="web" data-tooltip="Responsive Designs & Animations">
-                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg"
+                        <img src="assets/images/skills/css3.svg"
                             alt="CSS" aria-hidden="true" width="80" height="80" loading="lazy" decoding="async">
                         <span>CSS</span>
                     </div>
                     <div class="skill-item" data-category="web" data-tooltip="Interactive State Logic & API Queries">
-                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg"
+                        <img src="assets/images/skills/javascript.svg"
                             alt="JavaScript" aria-hidden="true" width="80" height="80" loading="lazy" decoding="async">
                         <span>JavaScript</span>
                     </div>
 
                     <!-- Database -->
                     <div class="skill-item" data-category="database" data-tooltip="Schema Design & Query Optimization">
-                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg"
+                        <img src="assets/images/skills/mysql.svg"
                             alt="MySQL" aria-hidden="true" width="80" height="80" loading="lazy" decoding="async">
                         <span>MySQL</span>
                     </div>
                     <div class="skill-item" data-category="database"
                         data-tooltip="Real-Time Data Sync & Authentication">
-                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/firebase/firebase-original.svg"
+                        <img src="assets/images/skills/firebase.svg"
                             alt="Firebase" aria-hidden="true" width="80" height="80" loading="lazy" decoding="async">
                         <span>Firebase</span>
                     </div>
 
                     <!-- Tools -->
                     <div class="skill-item" data-category="tools" data-tooltip="Version Control & Branching Workflows">
-                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg"
+                        <img src="assets/images/skills/github.svg"
                             alt="GitHub" aria-hidden="true" class="invert-dark" width="80" height="80" loading="lazy"
                             decoding="async">
                         <span>GitHub</span>
                     </div>
                     <div class="skill-item" data-category="tools" data-tooltip="Live Project Hosting & Deployments">
-                        <img src="https://cdn.simpleicons.org/vercel" alt="Vercel" aria-hidden="true"
+                        <img src="assets/images/skills/vercel.svg" alt="Vercel" aria-hidden="true"
                             class="invert-dark" width="80" height="80" loading="lazy" decoding="async">
                         <span>Vercel</span>
                     </div>
                     <div class="skill-item" data-category="tools" data-tooltip="Primary IDE & Extension Ecosystems">
-                        <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg"
+                        <img src="assets/images/skills/vscode.svg"
                             alt="VS Code" aria-hidden="true" width="80" height="80" loading="lazy" decoding="async">
                         <span>VS Code</span>
                     </div>
                     <div class="skill-item" data-category="tools" data-tooltip="Numerical Computation & Plotting Data">
-                        <img src="https://cdn.simpleicons.org/scilab" alt="Scilab" aria-hidden="true" width="80"
+                        <img src="assets/images/skills/scilab.svg" alt="Scilab" aria-hidden="true" width="80"
                             height="80" loading="lazy" decoding="async">
                         <span>Scilab</span>
                     </div>
@@ -246,249 +266,161 @@
         </section>
 
         <!-- Journey Section -->
-        <section id="journey" class="journey section-padding">
+        <section id="journey" class="journey section-padding" aria-labelledby="journey-title">
             <div class="section-container">
-                <div class="journey-header-grid">
-                    <h2 class="section-title">Journey</h2>
+                <div class="journey-heading">
+                    <h2 id="journey-title" class="section-title">Journey</h2>
+                    <dl class="journey-stats">
+                        <div>
+                            <dt>Academic CGPA</dt>
+                            <dd>9.14</dd>
+                        </div>
+                        <div>
+                            <dt>DSA Solved</dt>
+                            <dd>300+</dd>
+                        </div>
+                        <div>
+                            <dt>Years Coding</dt>
+                            <dd>2+</dd>
+                        </div>
+                    </dl>
                 </div>
 
-                <div class="timeline-container">
-                    <div class="timeline-line"></div>
-
-                    <!-- 2021 -->
-                    <div class="timeline-item left reveal fade-up" style="--delay: 0.1s">
-                        <div class="timeline-dot"></div>
-                        <div class="timeline-card">
-                            <span class="timeline-year">2021</span>
-                            <span class="timeline-badge">Foundation</span>
-                            <h3 class="timeline-title">10th Class</h3>
-                            <p class="timeline-desc">Govt. Boys Senior Secondary School<br>Rajouri Garden, New Delhi</p>
-                        </div>
-                    </div>
-
-                    <!-- 2023 -->
-                    <div class="timeline-item right reveal fade-up" style="--delay: 0.2s">
-                        <div class="timeline-dot"></div>
-                        <div class="timeline-card">
-                            <span class="timeline-year">2023</span>
-                            <span class="timeline-badge">Building</span>
-                            <h3 class="timeline-title">12th Class</h3>
-                            <p class="timeline-desc">Sarvodaya Bal Vidyalaya<br>Ashok Nagar, New Delhi</p>
-                        </div>
-                    </div>
-
-                    <!-- 2024 -->
-                    <div class="timeline-item left reveal fade-up" style="--delay: 0.3s">
-                        <div class="timeline-dot"></div>
-                        <div class="timeline-card">
-                            <span class="timeline-year">2024</span>
-                            <span class="timeline-badge">Expanding</span>
-                            <h3 class="timeline-title">B.Tech Computer Science</h3>
-                            <p class="timeline-desc">Galgotias University</p>
-                            <div class="timeline-extra">Focusing on core CS fundamentals and practical software
-                                engineering.</div>
-                        </div>
-                    </div>
-
-                    <!-- NOW -->
-                    <div class="timeline-item right highlight reveal fade-up" style="--delay: 0.4s">
-                        <div class="timeline-dot glow"></div>
-                        <div class="timeline-card">
-                            <span class="timeline-year">NOW</span>
-                            <span class="timeline-badge orange">Always Evolving</span>
-                            <h3 class="timeline-title">Current Focus</h3>
-                            <p class="timeline-desc">Sharpening logic and building scalable web/backend systems.</p>
-                            <div class="timeline-tags">
-                                <span class="t-tag">DSA</span>
-                                <span class="t-tag">Problem Solving</span>
-                                <span class="t-tag">Web Dev</span>
-                                <span class="t-tag">Backend</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="journey-stats-bar reveal fade-up" style="--delay: 0.5s">
-                    <div class="stat-item">
-                        <span class="stat-num">9.14</span>
-                        <span class="stat-label">Academic CGPA</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-num">300+</span>
-                        <span class="stat-label">DSA Solved</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-num">2+</span>
-                        <span class="stat-label">Years Coding</span>
-                    </div>
+                <div class="journey-route reveal fade-up">
+                    <!-- The four summits align with the centers of the milestone columns. -->
+                    <svg class="journey-terrain" viewBox="0 0 1200 300" preserveAspectRatio="none"
+                        fill="currentColor" aria-hidden="true" focusable="false">
+                        <defs>
+                            <linearGradient id="ridge-mist" x2="0" y2="1">
+                                <stop stop-color="currentColor" stop-opacity=".21"/>
+                                <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+                            </linearGradient>
+                            <path id="journey-ridge" d="M0 261 36 246 49 247 84 226 99 225 117 212 126 213 150 201
+                                171 208 182 218 198 221 221 235 239 230 257 231 298 211 325 207 354 188 369 193
+                                390 184 413 182 431 169 440 170 450 162 473 176 488 178 512 194 531 199 548 190
+                                565 191 592 173 627 170 646 154 657 155 681 140 705 147 720 138 733 137 750 123
+                                771 130 804 153 822 157 854 174 880 159 901 156 931 133 953 135 981 111 995 113
+                                1012 102 1025 104 1050 84 1077 105 1090 108 1111 132 1131 138 1151 156 1173 159 1200 176V310H0Z"/>
+                        </defs>
+                        <!-- Distant ranges and the shaded faces of the nearer peaks. -->
+                        <path fill="url(#ridge-mist)" opacity=".48" d="M0 134 42 175 66 171 125 210 186 193 207 171
+                            229 166 269 126 280 130 300 110 345 158 371 155 416 193 512 153 544 116 560 117
+                            586 84 625 106 648 102 708 158 776 144 807 119 828 117 863 72 882 88 896 80
+                            925 106 938 105 961 129 1100 103 1143 49 1158 57 1200 19V300H0Z"/>
+                        <path fill="url(#ridge-mist)" opacity=".73" d="M0 213 63 173 95 205 121 215 174 202 213 176
+                            256 192 287 173 319 138 330 142 359 111 384 142 400 146 453 193 500 157 533 144
+                            569 167 592 139 611 141 649 93 679 115 703 113 753 157 782 152 841 107 868 132
+                            900 96 912 98 934 65 969 106 994 124 1091 138 1145 94 1168 105 1200 87V300H0Z"/>
+                        <path opacity=".055" d="M359 111 341 159 308 188 380 158ZM649 93 636 128 591 165 676 140Z
+                            M934 65 922 110 865 158 969 106Z"/>
+                        <use href="#journey-ridge" fill="url(#ridge-mist)"/>
+                        <path fill="url(#ridge-mist)" d="M150 201 127 238 58 281 106 224ZM450 162 423 205 345 252
+                            393 191ZM750 123 727 165 713 169 626 241 685 163ZM1050 84 1029 137 1005 147
+                            957 210 919 224 855 286 895 205 985 128Z"/>
+                        <use href="#journey-ridge" fill="none" stroke="currentColor" stroke-width="1.4"
+                            stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity=".65"/>
+                    </svg>
+                    <ol class="journey-stops" role="list">
+                        <li>
+                            <span class="journey-year">2021</span>
+                            <div class="journey-stage">Foundation</div>
+                            <h3>10th Class</h3>
+                            <p>Govt. Boys Senior Secondary School<br>Rajouri Garden, New Delhi</p>
+                        </li>
+                        <li>
+                            <span class="journey-year">2023</span>
+                            <div class="journey-stage">Building</div>
+                            <h3>12th Class</h3>
+                            <p>Sarvodaya Bal Vidyalaya<br>Ashok Nagar, New Delhi</p>
+                        </li>
+                        <li>
+                            <span class="journey-year">2024</span>
+                            <div class="journey-stage">Expanding</div>
+                            <h3>B.Tech Computer Science</h3>
+                            <p>Galgotias University</p>
+                            <p>Focusing on core CS fundamentals and practical software engineering.</p>
+                        </li>
+                        <li aria-current="step">
+                            <span class="journey-year">Now</span>
+                            <div class="journey-stage">Always Evolving</div>
+                            <h3>Current Focus</h3>
+                            <p>Sharpening logic and building scalable web/backend systems.</p>
+                        </li>
+                    </ol>
                 </div>
             </div>
         </section>
 
         <!-- PROJECTS SECTION -->
-        <section id="works" class="projects section-padding">
+        <section id="works" aria-labelledby="works-title" class="projects section-padding">
             <div class="section-container">
-                <h2 class="section-title reveal fade-up">Selected Works</h2>
-                <div class="projects-grid">
-                    <div class="project-card reveal slide-up">
-                        <div class="project-img-wrapper">
-                            <a href="https://xiwat.vercel.app/" target="_blank" rel="noopener noreferrer">
-                                <img src="assets/images/xiwatt.png" alt="Xiwat Watch Store" class="project-img"
-                                    width="1448" height="1086" loading="lazy" decoding="async">
-                            </a>
-                        </div>
-                        <div class="project-info">
-                            <h3>Xiwat Watch Store</h3>
-                            <p class="project-desc">A high-performance e-commerce frontend. Built complex state
-                                management logic to handle real-time product querying, dynamic filtering, and cart
-                                operations without relying on heavy external libraries.</p>
-                            <div class="tech-stack">
-                                <span class="tech-pill">React</span>
-                                <span class="tech-pill">JavaScript</span>
-                                <span class="tech-pill">CSS Grid</span>
-                                <span class="tech-pill">State Management</span>
-                            </div>
-                            <div class="project-links">
-                                <button class="project-details-btn" data-project="xiwat" aria-haspopup="dialog"
-                                    aria-controls="project-modal" aria-expanded="false"
-                                    aria-label="View details for Xiwat Watch Store">
-                                    <span>Details</span>
-                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor"
-                                        stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
-                                        style="margin-left: 0.4rem;" aria-hidden="true">
-                                        <circle cx="12" cy="12" r="10"></circle>
-                                        <line x1="12" y1="16" x2="12" y2="12"></line>
-                                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                                    </svg>
-                                </button>
-                                <a href="https://xiwat.vercel.app/" target="_blank" rel="noopener noreferrer"><span>View
-                                        Live</span>
-                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor"
-                                        stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
-                                        style="margin-left: 0.4rem;" aria-hidden="true">
-                                        <line x1="7" y1="17" x2="17" y2="7"></line>
-                                        <polyline points="7 7 17 7 17 17"></polyline>
-                                    </svg></a>
-                                <a href="https://github.com/Xiao-Harsh/Xiwat" target="_blank"
-                                    rel="noopener noreferrer"><span>Source Code</span> <svg viewBox="0 0 24 24"
-                                        width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"
-                                        stroke-linecap="round" stroke-linejoin="round" style="margin-left: 0.4rem;"
-                                        aria-hidden="true">
-                                        <line x1="7" y1="17" x2="17" y2="7"></line>
-                                        <polyline points="7 7 17 7 17 17"></polyline>
-                                    </svg></a>
-                            </div>
-                        </div>
+                <h2 id="works-title" class="section-title reveal fade-up">Selected Works</h2>
+                <noscript>
+                    <ul>
+                        <li><a href="https://github.com/Xiao-Harsh/Traject">Traject social analytics</a></li>
+                        <li><a href="https://github.com/Xiao-Harsh/Xiwat">Xiwat watch store</a></li>
+                        <li><a href="https://github.com/Xiao-Harsh/RetroKey">RetroKey typing game</a></li>
+                        <li><a href="https://github.com/Xiao-Harsh/Sonexa">Sonexa music streaming</a></li>
+                    </ul>
+                </noscript>
+                <div class="work-folder reveal fade-up" role="group" aria-label="Projects">
+                    <div class="project-sheet">
+                        <svg viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0 160V105Q0 80 16 80H18q10 0 10-14V30Q28 2 53 2h174q25 0 25 28v36q0 14 10 14H984Q1000 80 1000 105V160Z"/>
+                        </svg>
+                        <button type="button" class="project-details-btn" data-project="traject"
+                            aria-haspopup="dialog" aria-controls="project-modal" aria-expanded="false">
+                            Traject
+                            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+                        </button>
                     </div>
-                    <div class="project-card reveal slide-up" style="--delay: 0.2s">
-                        <div class="project-img-wrapper">
-                            <a href="https://github.com/Xiao-Harsh/RetroKey" target="_blank" rel="noopener noreferrer">
-                                <img src="assets/images/retroo.png" alt="Retrokey" class="project-img" width="1448"
-                                    height="1086" loading="lazy" decoding="async">
-                            </a>
-                        </div>
-                        <div class="project-info">
-                            <h3>Retrokey</h3>
-                            <p class="project-desc">A technical logic and typing challenge application. Engineered
-                                the
-                                core application structure utilizing robust Java OOP principles and Garbage
-                                Collection.
-                                Optimized database interactions for seamless user state management.</p>
-                            <div class="tech-stack">
-                                <span class="tech-pill">Java</span>
-                                <span class="tech-pill">SQL</span>
-                                <span class="tech-pill">OOP Architecture</span>
-                                <span class="tech-pill">Data Structures</span>
-                            </div>
-                            <div class="project-links">
-                                <button class="project-details-btn" data-project="retrokey" aria-haspopup="dialog"
-                                    aria-controls="project-modal" aria-expanded="false"
-                                    aria-label="View details for Retrokey">
-                                    <span>Details</span>
-                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor"
-                                        stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
-                                        style="margin-left: 0.4rem;" aria-hidden="true">
-                                        <circle cx="12" cy="12" r="10"></circle>
-                                        <line x1="12" y1="16" x2="12" y2="12"></line>
-                                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                                    </svg>
-                                </button>
-                                <a href="https://github.com/Xiao-Harsh/RetroKey" target="_blank"
-                                    rel="noopener noreferrer"><span>Source Code</span> <svg viewBox="0 0 24 24"
-                                        width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"
-                                        stroke-linecap="round" stroke-linejoin="round" style="margin-left: 0.4rem;"
-                                        aria-hidden="true">
-                                        <line x1="7" y1="17" x2="17" y2="7"></line>
-                                        <polyline points="7 7 17 7 17 17"></polyline>
-                                    </svg></a>
-                            </div>
-                        </div>
+                    <div class="project-sheet">
+                        <svg viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0 160V105Q0 80 16 80H258q10 0 10-14V30Q268 2 293 2h174q25 0 25 28v36q0 14 10 14H984Q1000 80 1000 105V160Z"/>
+                        </svg>
+                        <button type="button" class="project-details-btn" data-project="xiwat"
+                            aria-haspopup="dialog" aria-controls="project-modal" aria-expanded="false">
+                            Xiwat
+                            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+                        </button>
                     </div>
-                    <div class="project-card reveal slide-up" style="--delay: 0.4s">
-                        <div class="project-img-wrapper">
-                            <a href="https://sonexamusic.vercel.app/" target="_blank" rel="noopener noreferrer">
-                                <img src="assets/images/sonexa.png" alt="Sonexa Decentralized Music Player"
-                                    class="project-img" width="1448" height="1086" loading="lazy" decoding="async">
-                            </a>
-                        </div>
-                        <div class="project-info">
-                            <h3>Sonexa</h3>
-                            <p class="project-desc">A modern, decentralized music player built with React 19, Spring
-                                Boot 3, and Redis, powered by the Audius Protocol. Features dynamic node failover
-                                routing and low-latency query caching for uninterrupted audio streaming.</p>
-                            <div class="tech-stack">
-                                <span class="tech-pill">React</span>
-                                <span class="tech-pill">Spring Boot</span>
-                                <span class="tech-pill">Redis</span>
-                                <span class="tech-pill">Audius Protocol</span>
-                            </div>
-                            <div class="project-links">
-                                <button class="project-details-btn" data-project="sonexa" aria-haspopup="dialog"
-                                    aria-controls="project-modal" aria-expanded="false"
-                                    aria-label="View details for Sonexa">
-                                    <span>Details</span>
-                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor"
-                                        stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
-                                        style="margin-left: 0.4rem;" aria-hidden="true">
-                                        <circle cx="12" cy="12" r="10"></circle>
-                                        <line x1="12" y1="16" x2="12" y2="12"></line>
-                                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                                    </svg>
-                                </button>
-                                <a href="https://sonexamusic.vercel.app/" target="_blank"
-                                    rel="noopener noreferrer"><span>View Live</span>
-                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor"
-                                        stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
-                                        style="margin-left: 0.4rem;" aria-hidden="true">
-                                        <line x1="7" y1="17" x2="17" y2="7"></line>
-                                        <polyline points="7 7 17 7 17 17"></polyline>
-                                    </svg></a>
-                                <a href="https://github.com/Xiao-Harsh/Sonexa" target="_blank"
-                                    rel="noopener noreferrer"><span>Source Code</span> <svg viewBox="0 0 24 24"
-                                        width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"
-                                        stroke-linecap="round" stroke-linejoin="round" style="margin-left: 0.4rem;"
-                                        aria-hidden="true">
-                                        <line x1="7" y1="17" x2="17" y2="7"></line>
-                                        <polyline points="7 7 17 7 17 17"></polyline>
-                                    </svg></a>
-                            </div>
-                        </div>
+                    <div class="project-sheet">
+                        <svg viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0 160V105Q0 80 16 80H498q10 0 10-14V30Q508 2 533 2h174q25 0 25 28v36q0 14 10 14H984Q1000 80 1000 105V160Z"/>
+                        </svg>
+                        <button type="button" class="project-details-btn" data-project="retrokey"
+                            aria-haspopup="dialog" aria-controls="project-modal" aria-expanded="false">
+                            RetroKey
+                            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+                        </button>
                     </div>
+                    <div class="project-sheet">
+                        <svg viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M0 160V105Q0 80 16 80H738q10 0 10-14V30Q748 2 773 2h174q25 0 25 28v36q0 14 10 14H984Q1000 80 1000 105V160Z"/>
+                        </svg>
+                        <button type="button" class="project-details-btn" data-project="sonexa"
+                            aria-haspopup="dialog" aria-controls="project-modal" aria-expanded="false">
+                            Sonexa
+                            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+                        </button>
+                    </div>
+                    <button type="button" class="folder-cover" aria-label="Open Traject, featured project"
+                        aria-haspopup="dialog" aria-controls="project-modal" aria-expanded="false"></button>
                 </div>
             </div>
         </section>
 
         <!-- CONTACT SECTION -->
-        <section id="contact" class="contact section-padding">
+        <section id="contact" aria-labelledby="contact-title" class="contact section-padding">
             <div class="section-container reveal fade-up">
-                <h2 class="section-title">Let's Connect</h2>
+                <h2 id="contact-title" class="section-title">Let's Connect</h2>
                 <p class="large-text">As a developer,<br>My focus is on building great products<br>and improving my
                     craft
                     every day.</p>
                 <div class="contact-links">
                     <div class="email-container">
                         <span class="email-hint"><span class="hint-dot"></span> Click to send a message</span>
-                        <a href="#contact-modal" class="big-link open-contact-btn" role="button" aria-haspopup="dialog"
+                        <a href="mailto:harshu0631kumar@gmail.com" class="big-link open-contact-btn" role="button" aria-haspopup="dialog"
                             aria-controls="contact-modal">harshu0631kumar@gmail.com</a>
                     </div>
                     <div class="social-links">
@@ -516,7 +448,7 @@
                             <span>Instagram</span>
                         </a>
                         <a href="https://codolio.com/profile/xiaoHarsh" target="_blank" rel="noopener noreferrer">
-                            <img src="assets/images/codolio.svg" alt="Codolio" width="30" height="30" decoding="async">
+                            <img src="assets/images/codolio.svg" alt="" loading="lazy" width="30" height="30" decoding="async">
                             <span>Codolio</span>
                         </a>
                         <a href="https://x.com/imharshsingh_" target="_blank" rel="noopener noreferrer">
@@ -527,7 +459,7 @@
                             <span>Twitter</span>
                         </a>
                         <a href="Resume.pdf" target="_blank" rel="noopener noreferrer">
-                            <img src="assets/images/ico.png" alt="Resume" width="30" height="30" decoding="async">
+                            <img src="assets/images/ico.png" alt="" loading="lazy" width="30" height="30" decoding="async">
                             <span>Resume</span>
                         </a>
                     </div>
@@ -551,21 +483,22 @@
             <form class="contact-form" id="contact-form">
                 <div class="form-group">
                     <label for="name">Name</label>
-                    <input type="text" id="name" name="name" required placeholder="Your Name">
+                    <input type="text" id="name" name="name" autocomplete="name" required placeholder="Your Name">
                 </div>
                 <div class="form-group">
                     <label for="email">Email</label>
-                    <input type="email" id="email" name="email" required placeholder="Your Email">
+                    <input type="email" id="email" name="email" autocomplete="email" required placeholder="Your Email">
                 </div>
                 <div class="form-group">
                     <label for="message">Message</label>
                     <textarea id="message" name="message" rows="4" required placeholder="Your Message"></textarea>
                 </div>
+                <p id="form-error" role="alert" hidden></p>
                 <button type="submit" class="contact-btn submit-btn">Send Message</button>
             </form>
 
             <!-- Success Message (Hidden by default) -->
-            <div id="success-message"
+            <div id="success-message" role="status" tabindex="-1"
                 style="display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem 0;">
                 <svg viewBox="0 0 24 24" width="64" height="64" stroke="#4CAF50" stroke-width="2" fill="none"
                     stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 1.5rem;">
@@ -581,20 +514,31 @@
 
     <!-- Project Details Modal -->
     <div class="modal-overlay" id="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
-        <div class="modal-box project-modal-box">
-            <div class="modal-header">
-                <h2 id="project-modal-title">Project Title</h2>
-                <button class="close-modal close-project-modal" aria-label="Close Modal"><span
-                        aria-hidden="true">&times;</span></button>
+        <div class="project-backdrop" aria-hidden="true"></div>
+        <div class="project-modal-box">
+            <div class="project-heading">
+                <h2 id="project-modal-title" aria-live="polite"></h2>
+                <div class="project-controls">
+                    <button type="button" aria-label="Previous project" data-step="-1">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+                    </button>
+                    <button type="button" aria-label="Next project" data-step="1">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+                    </button>
+                    <button type="button" class="close-project-modal" aria-label="Close project">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+                    </button>
+                </div>
             </div>
-
-            <div class="project-modal-body">
-                <!-- Content will be injected dynamically via JS -->
+            <div class="project-panel">
+                <div class="project-modal-body" tabindex="0" role="region" aria-labelledby="project-modal-title">
+                    <div class="project-content"></div>
+                </div>
             </div>
         </div>
     </div>
 
-    <script src="assets/js/script.js?v=72"></script>
+    <script src="assets/js/script.js?v=80"></script>
 </body>
 
 </html>
