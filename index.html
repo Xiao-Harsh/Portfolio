@@ -42,14 +42,17 @@
             "@type": "Person",
             "name": "Harsh Kumar",
             "url": "https://xiaoharsh.me/",
-            "image": "https://xiaoharsh.me/assets/images/profile.webp",
+            "image": "https://xiaoharsh.me/assets/images/coffee-avatar.webp",
             "sameAs": ["https://github.com/Xiao-Harsh", "https://www.linkedin.com/in/harsh-kumar06newdelhi/"],
             "knowsAbout": ["Java", "Data structures and algorithms", "Web development"]
         }
     }
     </script>
 
-    <link rel="stylesheet" href="assets/css/style.css?v=84">
+    <link rel="preload" as="image" href="assets/images/coffee-avatar.webp"
+        imagesrcset="assets/images/coffee-avatar-640.webp 640w, assets/images/coffee-avatar.webp 941w"
+        imagesizes="(max-width: 600px) 40vh, 48vh" fetchpriority="high">
+    <link rel="stylesheet" href="assets/css/style.css?v=91">
 
     <link rel="preload" href="assets/fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -131,10 +134,11 @@
             </div>
 
             <div class="profile-container">
-                <img src="assets/images/profile.webp" srcset="assets/images/profile-640.webp 639w, assets/images/profile.webp 1244w"
-                    sizes="53vh" alt="Harsh Kumar" class="profile-img" width="1244" height="2000"
+                <img src="assets/images/coffee-avatar.webp"
+                    srcset="assets/images/coffee-avatar-640.webp 640w, assets/images/coffee-avatar.webp 941w"
+                    sizes="(max-width: 600px) 40vh, 48vh"
+                    alt="Smiling 3D avatar holding a steaming cup of coffee" class="profile-img" width="941" height="1672"
                     decoding="async" fetchpriority="high">
-                <div class="fade-bottom"></div>
             </div>
 
             <div class="hero-bottom">
@@ -414,7 +418,7 @@
         <section id="contact" aria-labelledby="contact-title" class="contact section-padding">
             <div class="section-container reveal fade-up">
                 <h2 id="contact-title" class="section-title">Let's Connect</h2>
-                <p class="large-text">As a developer,<br>My focus is on building great products<br>and improving my
+                <p class="large-text">As a developer, <br>My focus is on building great products <br>and improving my
                     craft
                     every day.</p>
                 <div class="contact-links">
@@ -531,6 +535,7 @@
                 </div>
             </div>
             <div class="project-panel">
+                <div class="project-tint" aria-hidden="true"></div>
                 <div class="project-modal-body" tabindex="0" role="region" aria-labelledby="project-modal-title">
                     <div class="project-content"></div>
                 </div>
@@ -538,7 +543,7 @@
         </div>
     </div>
 
-    <script src="assets/js/script.js?v=80"></script>
+    <script src="assets/js/script.js?v=83"></script>
 </body>
 
 </html>

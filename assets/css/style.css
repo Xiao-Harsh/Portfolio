@@ -217,12 +217,8 @@ ul {
 /* Background Gradient - Fixed behind everything */
 .gradient-bg {
     position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 80vw;
-    height: 80vh;
-    background: radial-gradient(circle, var(--gradient-center) 0%, rgba(255, 255, 255, 0) 70%);
+    inset: 0;
+    background: radial-gradient(ellipse closest-side, var(--gradient-center), transparent 95%);
     z-index: -2;
     pointer-events: none;
     transition: background 0.4s ease;
@@ -438,9 +434,10 @@ main {
 
 .availability-badge,
 .email-container,
-.dark-mode .about-paragraph {
+.about-paragraph,
+#journey {
     --accent-color: #ff7a00;
-    --accent-color-glow: rgba(255, 122, 0, 0.2);
+    --accent-color-glow: color-mix(in srgb, var(--accent-color) 20%, transparent);
 }
 
 .availability-badge {
@@ -514,11 +511,11 @@ main {
 /* Profile Image */
 .profile-container {
     position: absolute;
-    bottom: 0;
+    bottom: 2dvh;
     left: 50%;
     transform: translateX(-50%);
     height: 85vh;
-    max-height: calc(100dvh - 120px);
+    max-height: calc(98dvh - 120px);
     z-index: 2;
     display: flex;
     align-items: flex-end;
@@ -528,21 +525,13 @@ main {
 .profile-img {
     height: 100%;
     width: auto;
-    aspect-ratio: 1244 / 2000;
+    aspect-ratio: 941 / 1672;
     object-fit: contain;
     object-position: bottom;
 }
 
-.fade-bottom {
-    position: absolute;
-    bottom: 0;
-    left: -10%;
-    width: 120%;
-    height: 20vh;
-    background: var(--fade-bottom);
-    z-index: 3;
-    pointer-events: none;
-    transition: background 0.4s ease;
+@media (max-width: 600px) and (orientation: portrait) {
+    .profile-container { max-height: calc(98dvh - clamp(145px, 330px - 22dvh, 205px)); }
 }
 
 /* Bottom Large Texts */
@@ -640,7 +629,6 @@ main {
 }
 
 .about-paragraph {
-    --accent-color: #b94d00;
     font-size: clamp(1.1rem, 1.8vw, 1.35rem);
     line-height: 1.75;
     color: var(--text-color-medium);
@@ -652,6 +640,13 @@ main {
 .about-paragraph strong {
     font-weight: 600;
     color: var(--accent-color);
+}
+
+.about-paragraph:last-child { margin-bottom: 0; }
+
+@media (min-width: 901px) and (max-height: 810px) {
+    .about-grid { grid-template-columns: 1.65fr 1fr; gap: 4vw; }
+    .about-paragraph { margin-bottom: 1rem; line-height: 1.55; }
 }
 
 .about-illustration-container {
@@ -670,11 +665,12 @@ main {
 }
 
 /* Responsiveness for About Grid */
-@media (max-width: 991px) {
+@media (max-width: 900px) and (orientation: portrait), (max-width: 680px) {
     .about-grid {
         grid-template-columns: 1fr;
-        gap: 3rem;
+        gap: 1.5rem;
     }
+    .about-illustration { max-width: min(100%, 36svh); }
 }
 
 
@@ -687,21 +683,21 @@ main {
 
 /* Cinematic soft glow backdrop */
 .skills::before {
+    --skills-glow: rgba(0, 0, 0, .015);
     content: '';
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: min(80vw, 800px);
-    height: min(80vw, 800px);
-    background: radial-gradient(circle, rgba(0, 0, 0, 0.015) 0%, rgba(0, 0, 0, 0) 70%);
+    inset: 0;
+    margin: auto;
+    max-width: min(80vw, 800px);
+    max-height: min(80vw, 800px);
+    background: radial-gradient(ellipse closest-side, var(--skills-glow), transparent 95%);
     z-index: -1;
     pointer-events: none;
     transition: background 0.4s ease;
 }
 
 body.dark-mode .skills::before {
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0) 70%);
+    --skills-glow: rgba(255, 255, 255, .035);
 }
 
 .skills .large-text {
@@ -877,7 +873,7 @@ body.dark-mode .skill-item img.invert-dark {
 
 @media (min-width: 901px) and (min-height: 641px) {
     #works {
-        padding-block: clamp(4rem, 10svh, 6rem) clamp(2rem, 5svh, 4rem);
+        padding-bottom: clamp(2rem, 5svh, 4rem);
     }
 }
 
@@ -1119,7 +1115,7 @@ body.dark-mode .skill-item img.invert-dark {
 /* CONTACT SECTION */
 .contact {
     min-height: 100dvh;
-    padding: calc(90px + 1vh) max(1.5rem, 5vw) clamp(1.5rem, 2.5vh, 2.5rem) max(1.5rem, 5vw) !important;
+    padding-block: calc(116px + 1vh) clamp(1.5rem, 2.5vh, 2.5rem);
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -1408,14 +1404,11 @@ body.dark-mode .cursor-follower {
 
 /* Journey */
 #journey {
-    --summit: #b94d00;
     --range-height: clamp(154px, min(24vw, 31svh), 310px);
     display: grid;
     min-height: calc(100svh - 105px);
     padding-bottom: clamp(2rem, 5svh, 4rem);
 }
-
-.dark-mode #journey { --summit: #ff8a34; }
 
 /* Keep the heading on the shared section inset and center only the landscape. */
 #journey .section-container {
@@ -1504,8 +1497,8 @@ body.dark-mode .cursor-follower {
 }
 
 .journey-stops > li[aria-current] {
-    --marker: #ff7a00;
-    background: radial-gradient(ellipse at 50% 0%, rgba(255, 122, 0, .06), transparent 70%);
+    --marker: var(--accent-color);
+    background: radial-gradient(ellipse 50% 55% at center, color-mix(in srgb, var(--marker) 6%, transparent), transparent 95%);
 }
 
 .journey-year::after {
@@ -1541,7 +1534,7 @@ body.dark-mode .cursor-follower {
 }
 
 .journey-stops [aria-current] :is(.journey-year, .journey-stage) {
-    color: var(--summit);
+    color: var(--accent-color);
 }
 
 .journey-stops > li[aria-current]::after {
@@ -1649,7 +1642,7 @@ body.dark-mode .cursor-follower {
 @media (min-width: 351px) and (max-width: 680px) and (max-height: 810px) {
     #journey {
         --range-height: clamp(68px, 10svh, 81px);
-        padding: clamp(1.1rem, 100svh - 690px, 2.2rem) 1rem 1.1rem;
+        padding-block: clamp(1.1rem, 100svh - 690px, 2.2rem) 1.1rem;
     }
     .journey-heading { gap: .9rem; margin-bottom: .35rem; }
     .journey-stops { row-gap: 1rem; }
@@ -1673,12 +1666,19 @@ body.dark-mode .cursor-follower {
 }
 
 /* Responsive (Basic) */
+@media (min-width: 901px) and (max-width: 1040px) {
+    nav a { padding-inline: 1rem; }
+}
+
 @media (max-width: 1200px) {
 
 
     .section-padding {
         padding: 3.2rem 3rem 5rem 3rem;
     }
+
+    #contact { padding-block: calc(98px + 1.5vh) 3vh; }
+    .hero { padding-inline: 3rem; }
 
     header {
         padding: 1.5rem 3rem;
@@ -1719,14 +1719,6 @@ body.dark-mode .cursor-follower {
 
 
 
-    .availability-badge {
-        left: 2rem;
-    }
-
-    .specialization {
-        right: 2rem;
-    }
-
     header {
         padding: 1.5rem 2rem;
     }
@@ -1735,7 +1727,7 @@ body.dark-mode .cursor-follower {
         position: fixed;
         top: 0;
         left: 0;
-        width: 100vw;
+        width: 100%;
         height: 100dvh;
         background-color: var(--bg-color);
         display: flex;
@@ -1774,6 +1766,15 @@ body.dark-mode .cursor-follower {
 
     .section-padding {
         padding: 2.8rem 2rem 4rem 2rem;
+    }
+
+    .hero { padding-inline: 2rem; }
+    .skills-filter { gap: .5rem; }
+    .filter-pill { padding-inline: 1rem; }
+    .social-links {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
     }
 
     .big-link {
@@ -1848,10 +1849,11 @@ body.dark-mode .cursor-follower {
         border: var(--apple-glass-border);
     }
 
+    .hero { padding-inline: max(1.5rem, 5vw); }
     .hero-middle {
         flex-direction: column;
         justify-content: flex-start;
-        padding-top: 5vh;
+        padding-top: 1.5vh;
         z-index: 10;
     }
 
@@ -1866,10 +1868,10 @@ body.dark-mode .cursor-follower {
         scroll-margin-top: 72px;
     }
 
-    .contact {
+    #contact {
         min-height: 100dvh;
         height: auto;
-        padding: calc(65px + 1.2vh) 1.5rem 3vh 1.5rem;
+        padding: calc(72px + 1.2vh) 1.5rem 3vh;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1916,7 +1918,7 @@ body.dark-mode .cursor-follower {
     }
 
     .big-link {
-        font-size: clamp(1.8rem, 7.4vw, 2.8rem);
+        font-size: clamp(1.25rem, 7.4vw, 2.8rem);
         line-height: 1;
         letter-spacing: -0.015em;
         white-space: nowrap;
@@ -1958,13 +1960,80 @@ body.dark-mode .cursor-follower {
 
     .skills-filter {
         margin-bottom: 1.5svh;
+        gap: .25rem;
     }
+    .filter-pill { padding: .6rem clamp(.3rem, 5vw - .75rem, 1rem); font-size: .8rem; }
 
     /* Hide custom cursor on mobile */
     .cursor,
     .cursor-follower {
         display: none !important;
     }
+}
+
+@media (max-width: 350px) {
+    .specialization { padding: .7rem; }
+    header { padding-inline: .85rem; }
+    .header-actions { gap: .5rem; }
+    .social-links { column-gap: .25rem; }
+    .social-links a { font-size: .73rem; }
+    .filter-pill { font-size: .75rem; padding-inline: .23rem; }
+}
+
+@media (min-width: 601px) and (max-width: 1100px) and (min-height: 561px) {
+    .hero-middle { align-items: flex-start; padding-top: 2rem; }
+    .specialization { align-self: flex-start; }
+    .profile-container { height: min(100dvh - 250px, 115vw); }
+    .hero-bottom { flex-direction: row; justify-content: space-between; align-items: flex-end; }
+    .right-text { text-align: right; }
+    .availability-badge .dot { flex-shrink: 0; }
+}
+
+@media (min-width: 601px) and (max-height: 560px) {
+    #skills { padding-block: 1rem; }
+    #skills .section-title { margin-bottom: .5rem; }
+    #skills .large-text { font-size: 1.1rem; margin-bottom: .75rem; }
+    .skills-filter { margin-bottom: .5rem; }
+    .skills-grid { grid-template-columns: repeat(6, 1fr); gap: .5rem 1vw; }
+    .skill-item { flex-direction: row; }
+    .skill-item span { font-size: .8rem; }
+    .contact .section-title { font-size: 2.8rem; margin-bottom: .6rem; }
+    .contact .large-text { font-size: 1rem; line-height: 1.3; margin-bottom: .75rem; }
+    .contact .large-text br { display: none; }
+    .contact .large-text { max-width: none; }
+    .contact-links { gap: .75rem; }
+    .social-links { display: flex; gap: 2vw; justify-content: space-between; }
+    .social-links a { font-size: .75rem; }
+}
+
+@media (min-width: 601px) and (max-width: 780px) and (max-height: 560px) {
+    .skills-grid { grid-template-columns: repeat(4, 1fr); --icon-size: 26px; }
+    #skills .section-title { margin-bottom: .25rem; }
+    #skills .large-text { margin-bottom: .25rem; line-height: 1.3; }
+    .contact .big-link { font-size: 2.5rem; }
+    .contact .social-links a { gap: .25rem; }
+}
+
+/* Leave room for the portrait between the two columns in landscape. */
+@media (min-width: 520px) and (max-height: 560px) {
+    .hero { padding-block: 108px 1rem; }
+    .hero-middle { margin: 0; align-items: flex-start; flex-direction: row; justify-content: space-between; }
+    .specialization, .availability-badge {
+        margin: 0;
+        max-width: 31%;
+        font-size: clamp(.75rem, 1.65vw, 1rem);
+        line-height: 1.35;
+    }
+    .specialization { align-self: flex-start; padding: 0; background: none; border: none; box-shadow: none; text-align: right; }
+    .availability-badge { padding: .5rem .75rem; }
+    .availability-badge .dot { flex-shrink: 0; }
+    .hero-bottom { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+    .left-text { font-size: min(8vw, 15svh); }
+    .right-text { font-size: min(4vw, 8svh); }
+}
+
+@media (min-width: 351px) and (max-width: 395px) and (max-height: 810px) {
+    #journey { padding-inline: 1rem; }
 }
 
 /* On short phones keep each label beside its icon. */
@@ -2148,8 +2217,9 @@ body.dark-mode .cursor-follower {
     inset: 0;
     pointer-events: none;
     background: rgba(245, 245, 247, .42);
-    -webkit-backdrop-filter: grayscale(1) blur(8px);
-    backdrop-filter: grayscale(1) blur(8px);
+    /* Blur the stationary backdrop once, outside the moving folder. */
+    -webkit-backdrop-filter: grayscale(1) blur(14px);
+    backdrop-filter: grayscale(1) blur(14px);
 }
 
 .dark-mode .project-backdrop {
@@ -2175,8 +2245,6 @@ body.dark-mode .cursor-follower {
 
 .dark-mode #project-modal-title {
     background-image: var(--apple-glass-bg);
-    -webkit-backdrop-filter: var(--apple-glass-blur);
-    backdrop-filter: var(--apple-glass-blur);
 }
 
 .project-heading {
@@ -2237,11 +2305,17 @@ body.dark-mode .cursor-follower {
     margin-top: -1px;
     background: var(--apple-glass-bg), var(--paper);
     border: var(--apple-glass-border);
-    -webkit-backdrop-filter: var(--apple-glass-blur);
-    backdrop-filter: var(--apple-glass-blur);
+    position: relative;
     border-radius: 0 28px 28px;
     box-shadow: var(--apple-glass-shadow);
     padding: var(--end-gap) var(--inset) var(--end-gap) 0;
+}
+
+.project-tint {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
 }
 
 .project-modal-body {

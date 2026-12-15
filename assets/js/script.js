@@ -202,7 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
-    updateActiveNav();
+    onScroll();
 
     // Skills filtering
     const filterPills = document.querySelectorAll('.filter-pill');
@@ -224,8 +224,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Project details
     const projectData = {
         traject: {
-            image: "traject.jpg",
-            preview: "Traject social media analytics and narrative intelligence dashboard mockup",
+            image: "traject.webp?v=6",
+            preview: "Traject diagram showing Telegram, Discord and Threads feeding into a narrative analysis report",
             category: "Featured project · Social analytics",
             subtitle: "One trend, many viewpoints",
             description: "Two posts can discuss the same event and disagree about what it means. Traject groups related posts, then separates the viewpoints within each trend so an analyst can follow how the conversation changes.",
@@ -342,7 +342,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const projectModal = document.getElementById('project-modal');
     const projectPage = projectModal.querySelector('.project-modal-box');
-    const projectPanel = projectPage.querySelector('.project-panel');
+    const projectTint = projectPage.querySelector('.project-tint');
     const projectBody = projectModal.querySelector('.project-modal-body');
     const projectContent = projectBody.querySelector('.project-content');
     const projectTitle = document.getElementById('project-modal-title');
@@ -429,7 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const dy = top - lift - target.top;
         const tabX = (label.left - source.left + label.width / 2) / scale - title.width / 2;
         const crop = Math.max(0, target.height - height / scale);
-        const glide = 'cubic-bezier(.32,0,.18,1)';
+        const glide = 'cubic-bezier(.24,.08,.22,1)';
         const timing = { duration: returning ? 860 : 940, direction: returning ? 'reverse' : 'normal', fill: 'both' };
         const play = (element, frames) => folderAnimations.push(element.animate(frames, timing));
 
@@ -475,10 +475,12 @@ document.addEventListener('DOMContentLoaded', () => {
             { ...foldedTitle, offset: .46, easing: glide },
             { transform: 'none', backgroundColor: 'var(--paper)', color: 'var(--ink)' }
         ]);
-        play(projectPanel, [
-            { backgroundColor: color, borderTopLeftRadius: '22px' },
-            { backgroundColor: color, borderTopLeftRadius: '22px', offset: .46, easing: glide },
-            { backgroundColor: 'var(--paper)', borderTopLeftRadius: '0px' }
+        // Crossfade a solid sheet instead of repainting the entire panel on each frame.
+        projectTint.style.backgroundColor = color;
+        play(projectTint, [
+            { opacity: 1 },
+            { opacity: 1, offset: .46, easing: glide },
+            { opacity: 0, offset: .84 }
         ]);
         for (const element of [projectContent, projectModal.querySelector('.project-controls')]) {
             play(element, [
@@ -547,8 +549,23 @@ document.addEventListener('DOMContentLoaded', () => {
         closing = false;
     }
 
-    projectTabs.forEach((tab, index) => tab.addEventListener('click', () => openProject(tab, index)));
-    cover.addEventListener('click', () => openProject(cover, 0));
+    // Decode on intent so the first reveal doesn't compete with image loading.
+    // Keep the four covers off the initial page request.
+    const previews = new Map();
+    function bindProject(button, index) {
+        const prepare = () => {
+            if (previews.has(index) || navigator.connection?.saveData) return;
+            const preview = new Image();
+            previews.set(index, preview);
+            preview.src = 'assets/images/' + projectData[projectTabs[index].dataset.project].image;
+            preview.decode().catch(() => previews.delete(index));
+        };
+        button.addEventListener('pointerenter', prepare);
+        button.addEventListener('focus', prepare);
+        button.addEventListener('click', () => openProject(button, index));
+    }
+    projectTabs.forEach(bindProject);
+    bindProject(cover, 0);
     closeProject.addEventListener('click', dismissProject);
     projectModal.addEventListener('click', event => {
         if (event.target === projectModal) dismissProject();
