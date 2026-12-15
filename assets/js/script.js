@@ -5,6 +5,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Common DOM Elements
     const sections = document.querySelectorAll('section[id]');
     const navLinks = document.querySelectorAll('nav a');
+    const homeLink = document.querySelector('nav a[href="#home"]');
+    homeLink.addEventListener('click', () => homeLink.classList.add('home-selected'));
     const siteHeader = document.querySelector('header');
 
     // 1. Custom Cursor Logic (Optimized for idle CPU and GPU acceleration)
@@ -110,7 +112,32 @@ document.addEventListener('DOMContentLoaded', () => {
         revealObserver.observe(el);
     });
 
-    // Native section links preserve hashes, keyboard navigation and browser history.
+    // Scroll directly so ordinary navbar clicks never put a fragment in the address bar.
+    siteHeader.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+            event.shiftKey || event.altKey) return;
+        const link = event.target.closest('a[href^="#"]');
+        if (!link) return;
+        const section = document.getElementById(link.hash.slice(1));
+        if (!section) return;
+        event.preventDefault();
+        setMenu(false);
+        if (event.detail === 0) {
+            section.tabIndex = -1;
+            section.focus({ preventScroll: true });
+        }
+        section.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    });
+
+    // Still accept incoming section links and the native keyboard skip link.
+    function cleanSectionUrl() {
+        const target = document.getElementById(location.hash.slice(1));
+        if (target?.matches('main, main > section')) {
+            history.replaceState(history.state, '', location.pathname + location.search);
+        }
+    }
+    window.addEventListener('hashchange', cleanSectionUrl);
+    window.addEventListener('pageshow', cleanSectionUrl);
     // The inline bootstrap already applied the saved theme before first paint.
     const themeToggleBtn = document.querySelector('.theme-toggle');
     function labelTheme() {
@@ -183,10 +210,11 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
+        if (currentSectionId && currentSectionId !== 'home') homeLink.classList.add('home-selected');
         for (const link of navLinks) {
             const active = link.hash === '#' + currentSectionId;
-            if (active === link.hasAttribute('aria-current')) continue;
             link.classList.toggle('active', active);
+            if (active === link.hasAttribute('aria-current')) continue;
             if (active) link.setAttribute('aria-current', 'location');
             else link.removeAttribute('aria-current');
         }
@@ -202,6 +230,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
+    window.addEventListener('pageshow', onScroll);
     onScroll();
 
     // Skills filtering

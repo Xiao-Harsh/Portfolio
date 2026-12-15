@@ -282,13 +282,19 @@ nav a::after {
 }
 
 nav a:hover,
-nav a.active {
+nav a[aria-current="location"] {
     color: var(--primary-color);
 }
 
 nav a:hover::after,
-nav a.active::after {
+nav a[aria-current="location"]::after {
     width: 40%;
+}
+
+@media (min-width: 901px) {
+    nav a[href="#home"][aria-current="location"]:not(.home-selected):not(:hover):not(:focus-visible)::after {
+        width: 0;
+    }
 }
 
 .header-actions {
