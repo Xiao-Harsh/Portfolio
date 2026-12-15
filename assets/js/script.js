@@ -107,10 +107,18 @@ document.addEventListener('DOMContentLoaded', () => {
         rootMargin: "0px 0px -50px 0px" // Offset a bit to reveal cleanly
     });
 
-    document.body.classList.add("revealing");
-    revealElements.forEach(el => {
-        revealObserver.observe(el);
-    });
+    // Only animate sections that enter the viewport after initial scroll restoration.
+    window.addEventListener('pageshow', () => {
+        const visible = [...revealElements].filter(el => {
+            const rect = el.getBoundingClientRect();
+            return rect.bottom > 0 && rect.top < innerHeight;
+        });
+        visible.forEach(el => el.classList.add('active'));
+        document.body.classList.add('revealing');
+        revealElements.forEach(el => {
+            if (!el.classList.contains('active')) revealObserver.observe(el);
+        });
+    }, { once: true });
 
     // Scroll directly so ordinary navbar clicks never put a fragment in the address bar.
     siteHeader.addEventListener('click', event => {

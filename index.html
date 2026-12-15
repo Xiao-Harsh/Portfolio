@@ -52,10 +52,12 @@
     <link rel="preload" as="image" href="assets/images/coffee-avatar.webp"
         imagesrcset="assets/images/coffee-avatar-640.webp 640w, assets/images/coffee-avatar.webp 941w"
         imagesizes="(max-width: 600px) 40vh, 48vh" fetchpriority="high">
-    <link rel="stylesheet" href="assets/css/style.css?v=94">
-
     <link rel="preload" href="assets/fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/playfair-italic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/inter-500.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/style.css?v=96">
     <link rel="icon" type="image/png" href="favicon.png">
 </head>
 
@@ -69,6 +71,20 @@
                     document.body.classList.remove('dark-mode');
                 }
             } catch (e) { }
+            // Keep the portrait and background visible while local typefaces settle.
+            if (document.fonts) {
+                const body = document.body;
+                body.classList.add('loading-type');
+                const showText = () => body.classList.remove('loading-type');
+                const fallback = setTimeout(showText, 800);
+                Promise.allSettled([
+                    '1em "Bebas Neue"', 'italic 1em "Playfair Display"',
+                    '400 1em Inter', '500 1em Inter', '600 1em Inter'
+                ].map(font => document.fonts.load(font))).then(() => {
+                    clearTimeout(fallback);
+                    showText();
+                });
+            }
         })();
     </script>
 
@@ -543,7 +559,7 @@
         </div>
     </div>
 
-    <script src="assets/js/script.js?v=88"></script>
+    <script src="assets/js/script.js?v=89"></script>
 </body>
 
 </html>
