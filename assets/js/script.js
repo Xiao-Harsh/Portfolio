@@ -602,7 +602,6 @@ document.addEventListener('DOMContentLoaded', () => {
         button.addEventListener('click', () => openProject(button, index));
     }
     projectTabs.forEach(bindProject);
-    bindProject(cover, 0);
     closeProject.addEventListener('click', dismissProject);
     projectModal.addEventListener('click', event => {
         if (event.target === projectModal) dismissProject();

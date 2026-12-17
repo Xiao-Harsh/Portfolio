@@ -1042,6 +1042,7 @@ body.dark-mode .skill-item img.invert-dark {
     border: 1px solid #c0dfff75;
     border-bottom-color: #072fca;
     border-radius: var(--radius);
+    pointer-events: none;
     transform: perspective(1100px) rotateX(-12deg);
     background:
         radial-gradient(ellipse 64% 46% at 50% -10%, #c7f1ffb3, transparent 82%),
@@ -1049,7 +1050,6 @@ body.dark-mode .skill-item img.invert-dark {
         linear-gradient(#477eff, #346aff 22%, #2857f3 74%, #1641cf);
     box-shadow: inset 0 3px 4px #ffffff96, inset 0 -4px 7px #0d30a890,
         0 -5px 12px #162f6550, 0 14px 25px -15px #081842d9, 0 32px 55px -32px #1144ee66;
-    transition: transform 550ms var(--ease-expo);
 }
 
 .folder-cover::before,
@@ -1083,7 +1083,6 @@ body.dark-mode .skill-item img.invert-dark {
         inset: 100% 0 -10px;
     }
     .project-details-btn:hover svg { transform: translate(2px, -2px); }
-    .folder-cover:hover { transform: perspective(1100px) rotateX(-15deg) translateY(4px); }
 }
 
 @media (max-width: 900px) {
