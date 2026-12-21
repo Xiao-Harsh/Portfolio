@@ -374,6 +374,32 @@ document.addEventListener('DOMContentLoaded', () => {
                     content: "The Spring Boot service refreshes its pool of Audius discovery servers every 30 minutes. If one server fails, the service tries another. If Redis is unavailable, it can still query Audius directly."
                 }
             ]
+        },
+        aangan: {
+            image: "aangan.webp",
+            preview: "Sunlit arches and palm trees framing a courtyard pool in Goa",
+            category: "Aangan & Co. · Residential real estate",
+            subtitle: "A courtyard in Goa",
+            description: "Start with a city and a budget. Aangan lets you explore homes across India, save a shortlist and estimate monthly payments before planning a visit.",
+            tech: ["HTML5", "CSS3", "JavaScript", "localStorage"],
+            liveLink: "https://aangan-co.vercel.app/",
+            githubLink: "https://github.com/Xiao-Harsh/Aangan",
+            detail: "Assagao Palm Courtyard Villa · Goa",
+            sample: `<dl class="project-measures">
+                <div><dt>Asking price</dt><dd>₹12.5 Cr</dd></div>
+                <div><dt>Bedrooms</dt><dd>4</dd></div>
+                <div><dt>Floor area</dt><dd>3,640 sq ft</dd></div>
+            </dl>`,
+            sections: [
+                {
+                    title: "What would it cost each month?",
+                    content: "The loan calculator sits alongside the listing. Adjust the down payment, interest rate and loan term to see how each choice changes the monthly instalment."
+                },
+                {
+                    title: "Listing a home",
+                    content: "Owners can preview a listing as they fill in the details. The demo stores new listings and saved homes in the browser so they remain available on the next visit."
+                }
+            ]
         }
     };
 
@@ -464,24 +490,28 @@ document.addEventListener('DOMContentLoaded', () => {
         const scale = source.width / target.width;
         const dx = source.left + source.width / 2 - target.left - target.width / 2;
         const dy = top - lift - target.top;
-        const tabX = (label.left - source.left + label.width / 2) / scale - title.width / 2;
+        const tabX = Math.max(0, Math.min(target.width - title.width,
+            (label.left - source.left + label.width / 2) / scale - title.width / 2));
         const crop = Math.max(0, target.height - height / scale);
-        const glide = 'cubic-bezier(.24,.08,.22,1)';
-        const timing = { duration: returning ? 860 : 940, direction: returning ? 'reverse' : 'normal', fill: 'both' };
+        const glide = 'cubic-bezier(.32,0,.22,1)';
+        const timing = { duration: returning ? 880 : 980, direction: returning ? 'reverse' : 'normal', fill: 'both' };
         const play = (element, frames) => folderAnimations.push(element.animate(frames, timing));
 
         sheet.style.setProperty('--extension', extension + 'px');
         sheet.classList.add('extracting');
+        // Both layers follow the same lift while their labels crossfade.
+        const rise = 'cubic-bezier(.32,.06,.44,.74)';
+        const coast = 'cubic-bezier(.3,.6,.6,1)';
+        const remaining = (lift + start) * .2;
         play(sheet, [
-            { transform: `translateY(${start}px) rotate(0deg)`, easing: 'cubic-bezier(.32,0,.32,1)' },
-            { transform: `translateY(-${lift}px) rotate(${tilt}deg)`, offset: .44, opacity: 1 },
-            { opacity: 0, offset: .50 },
+            { transform: `translateY(${start}px) rotate(0deg)`, opacity: 1, easing: rise },
+            { transform: `translateY(${remaining - lift}px) rotate(${tilt}deg)`, offset: .27, opacity: 1, easing: coast },
+            { transform: `translateY(-${lift}px) rotate(${tilt}deg)`, offset: .39, opacity: 0 },
             { transform: `translateY(-${lift}px) rotate(${tilt}deg)`, opacity: 0 }
         ]);
-        // Fade out the printed label before its larger counterpart appears.
         play(tab, [
-            { opacity: 1, offset: .30 },
-            { opacity: 0, offset: .38 },
+            { opacity: 1, offset: .27 },
+            { opacity: 0, offset: .37 },
             { opacity: 0 }
         ]);
         play(cover, [
@@ -491,38 +521,38 @@ document.addEventListener('DOMContentLoaded', () => {
         ]);
         play(projectModal.querySelector('.project-backdrop'), [
             { opacity: 0 },
-            { opacity: 0, offset: .22, easing: 'ease-in-out' },
-            { opacity: 1, offset: .69 }
+            { opacity: 0, offset: .32, easing: 'ease-in-out' },
+            { opacity: 1, offset: .75 }
         ]);
 
         // Match the paper's size, tab position and color before revealing the details.
-        const pickup = {
-            transform: `translate(${dx}px, ${dy}px) rotate(${tilt}deg) scale(${scale})`,
+        const pickup = (offsetY) => ({
+            transform: `translate(${dx}px, ${dy + offsetY}px) rotate(${tilt}deg) scale(${scale})`,
             clipPath: `inset(0 0 ${crop}px 0 round 18px)`
-        };
+        });
         play(projectPage, [
-            { ...pickup, opacity: 0 },
-            { ...pickup, opacity: 0, offset: .35 },
-            { ...pickup, opacity: 1, offset: .46, easing: glide },
+            { ...pickup(remaining), opacity: 0 },
+            { ...pickup(remaining), opacity: 0, offset: .27, easing: coast },
+            { ...pickup(0), opacity: 1, offset: .39, easing: glide },
             { transform: 'none', clipPath: 'inset(-90px round 0px)', opacity: 1 }
         ]);
         const foldedTitle = { transform: `translateX(${tabX}px)`, backgroundColor: color, color: '#13283b' };
         play(projectTitle, [
             foldedTitle,
-            { ...foldedTitle, offset: .46, easing: glide },
+            { ...foldedTitle, offset: .35, easing: 'cubic-bezier(.38,0,.24,1)' },
             { transform: 'none', backgroundColor: 'var(--paper)', color: 'var(--ink)' }
         ]);
         // Crossfade a solid sheet instead of repainting the entire panel on each frame.
         projectTint.style.backgroundColor = color;
         play(projectTint, [
             { opacity: 1 },
-            { opacity: 1, offset: .46, easing: glide },
+            { opacity: 1, offset: .39, easing: glide },
             { opacity: 0, offset: .84 }
         ]);
         for (const element of [projectContent, projectModal.querySelector('.project-controls')]) {
             play(element, [
                 { opacity: 0, transform: 'translateY(10px)' },
-                { opacity: 0, transform: 'translateY(10px)', offset: .67, easing: 'ease-out' },
+                { opacity: 0, transform: 'translateY(10px)', offset: .58, easing: 'ease-in-out' },
                 { opacity: 1, transform: 'none' }
             ]);
         }
@@ -587,7 +617,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Decode on intent so the first reveal doesn't compete with image loading.
-    // Keep the four covers off the initial page request.
+    // Keep project covers off the initial page request.
     const previews = new Map();
     function bindProject(button, index) {
         const prepare = () => {

@@ -433,7 +433,7 @@ main {
 
 /* HERO SECTION (100vh) */
 .hero {
-    height: 100dvh;
+    height: 100svh;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -535,11 +535,11 @@ main {
 /* Profile Image */
 .profile-container {
     position: absolute;
-    bottom: 2dvh;
+    bottom: 2svh;
     left: 50%;
     transform: translateX(-50%);
     height: 85vh;
-    max-height: calc(98dvh - 120px);
+    max-height: calc(98svh - 120px);
     z-index: 2;
     display: flex;
     align-items: flex-end;
@@ -555,7 +555,7 @@ main {
 }
 
 @media (max-width: 600px) and (orientation: portrait) {
-    .profile-container { max-height: calc(98dvh - clamp(145px, 330px - 22dvh, 205px)); }
+    .profile-container { max-height: calc(98svh - clamp(145px, 330px - 22svh, 205px)); }
 }
 
 /* Bottom Large Texts */
@@ -908,6 +908,7 @@ body.dark-mode .skill-item img.invert-dark {
 }
 
 .work-folder {
+    container-type: inline-size;
     --tab: clamp(46px, 7svh, 68px);
     --step: clamp(10px, 1.85svh, 20px);
     --radius: clamp(22px, 3.2vw, 44px);
@@ -952,7 +953,7 @@ body.dark-mode .skill-item img.invert-dark {
     transition: transform 420ms var(--ease-expo);
 }
 
-.project-sheet:first-child { z-index: 4; }
+.project-sheet:first-child { z-index: 5; }
 
 .project-sheet:nth-child(2) {
     z-index: 1;
@@ -970,6 +971,17 @@ body.dark-mode .skill-item img.invert-dark {
     z-index: 2;
     inset: calc(12px + .65 * var(--step)) 3.4% auto;
     color: #ff9488;
+}
+
+.project-sheet:nth-child(5) {
+    z-index: 4;
+    inset: calc(12px + 2.48 * var(--step)) 2.2% auto;
+    color: #89dcff;
+}
+
+/* The hover transition must yield immediately to the folder animation. */
+.project-sheet.extracting {
+    transition: none;
 }
 
 .project-sheet.extracting::after {
@@ -994,14 +1006,14 @@ body.dark-mode .skill-item img.invert-dark {
     position: absolute;
     top: 0;
     left: 2.8%;
-    width: 22.4%;
+    width: 17.6%;
     height: var(--tab);
     border: 0;
     border-radius: 26px 26px 0 0;
     background: linear-gradient(110deg, transparent, #ffffff30 48%, transparent 90%);
     pointer-events: auto;
     color: #13283b;
-    font: 600 clamp(0.92rem, 1.6vw, 1.32rem) var(--font-sans);
+    font: 600 clamp(.6rem, 2.4cqw, 1.32rem) var(--font-sans);
     letter-spacing: -0.025em;
     display: flex;
     justify-content: center;
@@ -1009,9 +1021,10 @@ body.dark-mode .skill-item img.invert-dark {
     gap: 0.6em;
 }
 
-.project-sheet:nth-child(2) button { left: 26.8%; }
-.project-sheet:nth-child(3) button { left: 50.8%; }
-.project-sheet:nth-child(4) button { left: 74.8%; }
+.project-sheet:nth-child(2) button { left: 22%; width: 15.8%; }
+.project-sheet:nth-child(3) button { left: 39.4%; width: 19.4%; }
+.project-sheet:nth-child(4) button { left: 60.4%; }
+.project-sheet:nth-child(5) button { left: 79.6%; }
 
 .work-folder button,
 .project-controls button {
@@ -1037,7 +1050,12 @@ body.dark-mode .skill-item img.invert-dark {
 
 .folder-cover {
     position: absolute;
-    z-index: 5;
+    display: grid;
+    place-items: center;
+    font: italic 400 clamp(1.1rem, 5.2cqw, 2.5rem)/1.2 var(--font-serif);
+    color: #dceaff;
+    text-shadow: 0 -1px 0 #ffffff80, 0 1px 1px #092d9a99;
+    z-index: 6;
     inset: calc(12px + var(--tab) + 4 * var(--step)) 1.7% 0;
     border: 1px solid #c0dfff75;
     border-bottom-color: #072fca;
@@ -1100,7 +1118,7 @@ body.dark-mode .skill-item img.invert-dark {
         max-height: calc(100svh - 255px);
     }
 
-    .project-details-btn { font-size: clamp(.75rem, 3.5vw, .94rem); }
+
     .project-details-btn svg { display: none; }
 }
 
@@ -1131,6 +1149,11 @@ body.dark-mode .skill-item img.invert-dark {
         aspect-ratio: 1.6;
     }
 
+    .project-details-btn svg { display: none; }
+}
+
+@container (max-width: 650px) {
+    .project-details-btn { font-size: clamp(.6rem, 3.35cqw, 1rem); }
     .project-details-btn svg { display: none; }
 }
 
@@ -2006,7 +2029,7 @@ body.dark-mode .cursor-follower {
 @media (min-width: 601px) and (max-width: 1100px) and (min-height: 561px) {
     .hero-middle { align-items: flex-start; padding-top: 2rem; }
     .specialization { align-self: flex-start; }
-    .profile-container { height: min(100dvh - 250px, 115vw); }
+    .profile-container { height: min(100svh - 250px, 115vw); }
     .hero-bottom { flex-direction: row; justify-content: space-between; align-items: flex-end; }
     .right-text { text-align: right; }
     .availability-badge .dot { flex-shrink: 0; }
