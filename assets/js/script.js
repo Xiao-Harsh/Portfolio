@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     // Common DOM Elements
-    const sections = document.querySelectorAll('section[id]');
+    const sections = document.querySelectorAll('main > section[id]');
     const navLinks = document.querySelectorAll('nav a');
     const homeLink = document.querySelector('nav a[href="#home"]');
     homeLink.addEventListener('click', () => homeLink.classList.add('home-selected'));
@@ -13,10 +13,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const cursor = document.querySelector('.cursor');
     const follower = document.querySelector('.cursor-follower');
 
-    if (window.matchMedia("(pointer: fine)").matches && !reducedMotion.matches) {
-        // Only hide default cursor if JS successfully executes
-        document.body.classList.add('has-custom-cursor');
-
+    const cursorQuery = matchMedia('(pointer: fine) and (min-width: 601px) and (prefers-reduced-motion: no-preference)');
+    function setupCursor() {
+        const listeners = new AbortController();
+        const options = { passive: true, signal: listeners.signal };
+        const interactive = 'a, button, input, textarea, .availability-badge, .skill-item';
         let posX = 0, posY = 0;
         let mouseX = 0, mouseY = 0;
         let isRunning = false;
@@ -62,39 +63,41 @@ document.addEventListener('DOMContentLoaded', () => {
                 posX = mouseX;
                 posY = mouseY;
                 firstMove = false;
+                document.body.classList.add('has-custom-cursor');
             }
 
             startCursorLoop();
-        }, { passive: true });
+        }, options);
 
-        // Pause cursor loop when tab is hidden to save CPU/battery
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) {
-                isRunning = false;
-                if (rafId) cancelAnimationFrame(rafId);
-            } else if (!firstMove) {
-                startCursorLoop();
-            }
-        });
-
-        // Event Delegation for hover effects (automatically handles dynamically added elements)
-        document.addEventListener('mouseover', (e) => {
-            if (e.target.closest('a, button, input, textarea, .availability-badge, .skill-item')) {
-                document.body.classList.add('cursor-hover');
-            }
-        }, { passive: true });
-
-        document.addEventListener('mouseout', (e) => {
-            if (e.target.closest('a, button, input, textarea, .availability-badge, .skill-item')) {
-                document.body.classList.remove('cursor-hover');
-            }
-        }, { passive: true });
+        function hideCursor() {
+            cancelAnimationFrame(rafId);
+            firstMove = true;
+            isRunning = false;
+            document.body.classList.remove('has-custom-cursor', 'cursor-hover');
+        }
+        document.addEventListener('mouseleave', hideCursor, options);
+        document.addEventListener('visibilitychange', hideCursor, options);
+        document.addEventListener('mouseover', event => {
+            document.body.classList.toggle('cursor-hover', !!event.target.closest(interactive));
+        }, options);
+        return () => {
+            listeners.abort();
+            hideCursor();
+        };
     }
+
+    let stopCursor;
+    function syncCursor() {
+        stopCursor?.();
+        stopCursor = cursorQuery.matches && cursor && follower ? setupCursor() : null;
+    }
+    syncCursor();
+    cursorQuery.addEventListener('change', syncCursor);
 
     // Scroll reveals
     const revealElements = document.querySelectorAll('.reveal');
 
-    const revealObserver = new IntersectionObserver((entries, observer) => {
+    const revealObserver = window.IntersectionObserver && new IntersectionObserver((entries, observer) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('active');
@@ -109,6 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Only animate sections that enter the viewport after initial scroll restoration.
     window.addEventListener('pageshow', () => {
+        if (!revealObserver || reducedMotion.matches) return;
         const visible = [...revealElements].filter(el => {
             const rect = el.getBoundingClientRect();
             return rect.bottom > 0 && rect.top < innerHeight;
@@ -129,8 +133,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const section = document.getElementById(link.hash.slice(1));
         if (!section) return;
         event.preventDefault();
+        const fromMenu = navMenu.classList.contains('open');
         setMenu(false);
-        if (event.detail === 0) {
+        if (fromMenu || event.detail === 0) {
             section.tabIndex = -1;
             section.focus({ preventScroll: true });
         }
@@ -189,13 +194,22 @@ document.addEventListener('DOMContentLoaded', () => {
             menuToggleBtn.focus();
         }
     });
-    window.matchMedia('(max-width: 900px)').addEventListener('change', () => setMenu(false));
+    const mobileMenu = matchMedia('(max-width: 900px)');
+    mobileMenu.addEventListener('change', () => {
+        const focusInMenu = navMenu.contains(document.activeElement);
+        const onToggle = document.activeElement === menuToggleBtn;
+        setMenu(false);
+        if (mobileMenu.matches && focusInMenu) menuToggleBtn.focus();
+        if (!mobileMenu.matches && onToggle) homeLink.focus();
+    });
 
     // Keep the active link in sync with scrolling.
     let isScrollTicking = false;
 
+    let lastSection;
     const updateActiveNav = () => {
-        const headerHeight = siteHeader ? siteHeader.offsetHeight : 80;
+        isScrollTicking = false;
+        const headerHeight = siteHeader.offsetHeight;
         const scrollY = window.pageYOffset || document.documentElement.scrollTop;
         const scrollPosition = scrollY + headerHeight + 50;
         const docHeight = document.documentElement.scrollHeight;
@@ -218,6 +232,8 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
+        if (lastSection === currentSectionId) return;
+        lastSection = currentSectionId;
         if (currentSectionId && currentSectionId !== 'home') homeLink.classList.add('home-selected');
         for (const link of navLinks) {
             const active = link.hash === '#' + currentSectionId;
@@ -226,7 +242,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (active) link.setAttribute('aria-current', 'location');
             else link.removeAttribute('aria-current');
         }
-        isScrollTicking = false;
     };
 
     const onScroll = () => {
@@ -256,6 +271,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 item.classList.toggle('hidden', category !== 'all' && item.dataset.category !== category);
             });
         });
+    });
+
+    // Expose the same tooltip information to keyboard and screen reader users.
+    skillItems.forEach(item => {
+        item.tabIndex = 0;
+        const positionTooltip = () => {
+            const rect = item.getBoundingClientRect();
+            const center = rect.left + rect.width / 2;
+            const edge = Math.min(160, innerWidth / 2);
+            const shift = Math.max(edge, Math.min(center, innerWidth - edge)) - center;
+            item.style.setProperty('--tip-shift', shift + 'px');
+            item.classList.remove('dismissed');
+        };
+        item.addEventListener('pointerenter', positionTooltip);
+        item.addEventListener('focus', positionTooltip);
+        item.addEventListener('keydown', event => {
+            if (event.key === 'Escape') item.classList.add('dismissed');
+        });
+        item.setAttribute('role', 'group');
+        item.setAttribute('aria-label', item.textContent.trim());
+        item.setAttribute('aria-description', item.dataset.tooltip);
     });
 
     // Project details
@@ -417,6 +453,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const folderAnimations = [];
     let closing = false;
 
+    // All markup comes from the bundled project catalog. Keep visitor input in textContent.
     function renderProject(index) {
         currentIndex = (index + projectTabs.length) % projectTabs.length;
         const tab = projectTabs[currentIndex];
@@ -571,17 +608,32 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    const canAnimate = () => !reducedMotion.matches && typeof projectPage.animate === 'function';
+    function startFolderMotion(tab, returning = false) {
+        if (!canAnimate()) return;
+        try {
+            animateFolder(tab, returning);
+            return folderAnimations[0];
+        } catch (error) {
+            clearFolderMotion();
+            console.warn('Folder animation unavailable', error);
+        }
+    }
+    reducedMotion.addEventListener('change', () => {
+        if (reducedMotion.matches) clearFolderMotion();
+    });
+
     function openProject(button, index) {
-        if (trigger) return;
+        if (trigger || !projectData[button.dataset.project]) return;
         trigger = button;
         trigger.setAttribute('aria-expanded', 'true');
         document.body.style.overflow = 'hidden';
         projectModal.classList.add('active');
         // The scroll region needs a layout box before renderProject resets it.
         renderProject(index);
-        if (!reducedMotion.matches) {
-            animateFolder(projectTabs[index]);
-            folderAnimations[0].onfinish = () => {
+        const motion = startFolderMotion(button);
+        if (motion) {
+            motion.onfinish = () => {
                 if (!closing) clearFolderMotion();
             };
         }
@@ -592,18 +644,21 @@ document.addEventListener('DOMContentLoaded', () => {
     async function dismissProject() {
         if (!trigger || closing) return;
         closing = true;
-        if (!reducedMotion.matches) {
-            const motion = folderAnimations[0];
+        try {
+            let motion = folderAnimations[0];
             const tab = projectTabs[currentIndex];
             if (!motion || motion.playState === 'finished' || !tab.closest('.extracting')) {
                 clearFolderMotion();
-                animateFolder(tab, true);
-                await folderAnimations[0].finished;
+                motion = startFolderMotion(tab, true);
             } else if (motion.currentTime > 0) {
-                // An early Escape should retrace only the distance already travelled.
                 folderAnimations.forEach(animation => animation.reverse());
-                await motion.finished;
+            } else {
+                motion = null;
             }
+            if (motion) await motion.finished;
+        } catch (error) {
+            // A cancelled animation must never leave the page inert.
+            if (error.name !== 'AbortError') console.warn('Folder close interrupted', error);
         }
         clearFolderMotion();
         projectModal.classList.remove('active');
@@ -621,11 +676,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const previews = new Map();
     function bindProject(button, index) {
         const prepare = () => {
-            if (previews.has(index) || navigator.connection?.saveData) return;
+            if (!projectData[button.dataset.project] || previews.has(index) || navigator.connection?.saveData) return;
             const preview = new Image();
             previews.set(index, preview);
-            preview.src = 'assets/images/' + projectData[projectTabs[index].dataset.project].image;
-            preview.decode().catch(() => previews.delete(index));
+            preview.src = 'assets/images/' + projectData[button.dataset.project].image;
+            preview.decode?.().catch(() => previews.delete(index));
         };
         button.addEventListener('pointerenter', prepare);
         button.addEventListener('focus', prepare);
@@ -640,8 +695,9 @@ document.addEventListener('DOMContentLoaded', () => {
         button.addEventListener('click', () => {
             if (closing) return;
             const step = Number(button.dataset.step);
+            clearFolderMotion();
             renderProject(currentIndex + step);
-            if (!reducedMotion.matches) {
+            if (canAnimate()) {
                 projectContent.animate([
                     { opacity: .4, transform: `translateX(${step * 12}px)` },
                     { opacity: 1, transform: 'none' }
@@ -653,12 +709,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (trigger && event.key === 'Escape') dismissProject();
     });
     // Both dialogs keep keyboard navigation inside the currently visible controls.
-    function trapTab(event) {
+    function trapTab(event, dialog = event.currentTarget) {
         if (event.key !== 'Tab') return;
-        const controls = [...event.currentTarget.querySelectorAll('button:enabled, a[href], input:enabled, textarea, [tabindex="0"]')]
+        const controls = [...dialog.querySelectorAll('button:enabled, a[href], input:enabled, textarea, [tabindex="0"]')]
             .filter(el => el.getClientRects().length);
         const first = controls[0], last = controls[controls.length - 1];
-        if (!first || (event.shiftKey ? document.activeElement === first : document.activeElement === last)) {
+        if (!first || !controls.includes(document.activeElement) || (event.shiftKey ? document.activeElement === first : document.activeElement === last)) {
             event.preventDefault();
             (event.shiftKey ? last : first)?.focus();
         }
@@ -675,24 +731,34 @@ document.addEventListener('DOMContentLoaded', () => {
     const submitBtn = contactForm.querySelector('.submit-btn');
     let closeTimer;
     let submission;
+    const fields = contactForm.querySelectorAll('input, textarea');
 
     function openContactModal(event) {
         event.preventDefault();
-        contactForm.reset();
+        contactModal.querySelector('.modal-box').scrollTop = 0;
         contactForm.style.display = modalHeader.style.display = 'flex';
         successMessage.style.display = 'none';
         errorMessage.hidden = true;
+        contactModal.inert = false;
         contactModal.classList.add('active');
         document.body.style.overflow = 'hidden';
         background.forEach(element => element.inert = true);
         closeContactModalBtn.focus();
     }
 
-    function closeContactModal() {
-        clearTimeout(closeTimer);
+    function resetSubmission() {
         submission = null;
+        contactForm.removeAttribute('aria-busy');
+        fields.forEach(field => field.readOnly = false);
         submitBtn.disabled = false;
         submitBtn.textContent = 'Send Message';
+    }
+
+    function closeContactModal() {
+        clearTimeout(closeTimer);
+        submission?.abort();
+        resetSubmission();
+        contactModal.inert = true;
         contactModal.classList.remove('active');
         document.body.style.overflow = '';
         background.forEach(element => element.inert = false);
@@ -707,29 +773,45 @@ document.addEventListener('DOMContentLoaded', () => {
     contactModal.addEventListener('click', event => {
         if (event.target === contactModal) closeContactModal();
     });
-    contactModal.addEventListener('keydown', event => {
+    document.addEventListener('keydown', event => {
+        if (!contactModal.classList.contains('active')) return;
         if (event.key === 'Escape') closeContactModal();
-        else trapTab(event);
+        else trapTab(event, contactModal);
     });
 
     contactForm.addEventListener('submit', async event => {
         event.preventDefault();
-        if (submission) return;
-        const request = submission = Symbol();
+        if (submission || !contactModal.classList.contains('active') || contactForm.style.display === 'none') return;
+        const formData = Object.fromEntries(new FormData(contactForm));
+        for (const [name, value] of Object.entries(formData)) {
+            formData[name] = value.trim();
+            if (formData[name]) continue;
+            errorMessage.textContent = 'Please enter your ' + name + '.';
+            errorMessage.hidden = false;
+            contactForm.elements.namedItem(name).focus();
+            return;
+        }
+        const request = new AbortController();
+        submission = request;
+        const timeout = setTimeout(() => request.abort(), 15000);
+        contactForm.setAttribute('aria-busy', 'true');
         errorMessage.hidden = true;
+        fields.forEach(field => field.readOnly = true);
         submitBtn.disabled = true;
         submitBtn.textContent = 'Sending...';
         const accessKey = "082523a5-2427-420c-81a9-599185e5f82c";
 
-        const formData = Object.fromEntries(new FormData(contactForm));
         try {
             const response = await fetch('https://api.web3forms.com/submit', {
                 method: 'POST',
+                signal: request.signal,
+                redirect: 'error',
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
                 body: JSON.stringify({ access_key: accessKey, ...formData })
             });
             if (!response.ok || !(await response.json()).success) throw new Error('Submission failed');
             if (request !== submission) return;
+            contactForm.reset();
             contactForm.style.display = modalHeader.style.display = 'none';
             successMessage.style.display = 'flex';
             successMessage.focus();
@@ -737,13 +819,13 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch {
             if (request !== submission) return;
             errorMessage.hidden = false;
-            errorMessage.textContent = 'Could not send your message. Please try again or email ' + contactButton.textContent.trim() + '.';
+            errorMessage.textContent = request.signal.aborted
+                ? 'The request timed out. Delivery is unconfirmed. You can email ' + contactButton.textContent.trim() + '.'
+                : 'Could not send your message. Please try again or email ' + contactButton.textContent.trim() + '.';
         } finally {
-            if (request === submission) {
-                submission = null;
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'Send Message';
-            }
+            clearTimeout(timeout);
+            if (request === submission) resetSubmission();
         }
     });
+    document.body.classList.add('interactive');
 });

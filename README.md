@@ -32,18 +32,23 @@ My personal portfolio website to showcase my projects, skills, and journey as a 
 Traject groups social posts into trends and tracks different viewpoints across Telegram, Discord and Threads.
 
 ### 2. [Xiwat Watch Store](https://github.com/Xiao-Harsh/Xiwat)
-* **Tech:** React, JavaScript, CSS Grid, Custom State Management
+* **Tech:** React, Context API, Tailwind CSS, Framer Motion, Vite
 * **About:** A high-performance e-commerce watch store frontend. Features custom state management to handle real-time product searches, dynamic catalog sorting, and interactive cart operations without heavy external UI dependencies.
 * **Live Demo:** [xiwat.vercel.app](https://xiwat.vercel.app/)
 
 ### 3. [RetroKey (Typing Challenger)](https://github.com/Xiao-Harsh/RetroKey)
-* **Tech:** Java, SQL, OOP Architecture, Data Structures
+* **Tech:** Java 17, Swing, JDBC, MySQL, Servlets, JSP
 * **About:** A desktop typing speed training application designed using Java Object-Oriented Programming (OOP) principles, custom data structures, and SQL queries to save user states, track statistics, and manage leaderboards.
 
 ### 4. [Sonexa (Music Streaming Platform)](https://github.com/Xiao-Harsh/Sonexa)
-* **Tech:** React, JavaScript, Web Audio API, Responsive UI
+* **Tech:** React 19, TypeScript, Zustand, Spring Boot, Redis, MySQL
 * **About:** A modern music streaming web application featuring audio playback control, dynamic playlist rendering, track searching, and a responsive interface tailored for seamless cross-device music discovery.
 * **Live Demo:** [sonexamusic.vercel.app](https://sonexamusic.vercel.app/)
+
+### 5. [Aangan](https://github.com/Xiao-Harsh/Aangan)
+Aangan lets visitors filter homes by city and budget, save a shortlist and estimate monthly payments. It uses HTML, CSS, JavaScript and localStorage.
+
+[Live demo](https://aangan-co.vercel.app/)
 
 ---
 
@@ -81,6 +86,12 @@ Since this is a vanilla web project, you can run it without any manual dependenc
    *Alternatively, you can open `index.html` directly in any web browser or use VS Code Live Server.*
 
 ---
+
+## Before publishing
+
+From the project root, run `node --check assets/js/script.js` and `python _checks/audit.py`. Both checks use only standard libraries. The site itself needs neither runtime.
+
+If you change the inline startup script, review the change and update its SHA-256 hash in the Content Security Policy using the value reported by the audit. Check the theme after reloading and test mobile navigation, project dialogs and keyboard focus. The production contact form sends real email.
 
 ## 🤝 Contact Me
 

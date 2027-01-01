@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'self' https://api.web3forms.com; script-src 'self' 'sha256-/ylKfNKqM5gYnDpVe/fCDk9ixIs9QllEv2IfTTdV6zs='">
     <title>Harsh Kumar</title>
     <meta name="description" content="Explore Java and web projects by Harsh Kumar, a computer science student at Galgotias University. See Traject, RetroKey and more, or get in touch.">
 
@@ -46,6 +47,7 @@
         "mainEntity": {
             "@type": "Person",
             "name": "Harsh Kumar",
+            "jobTitle": "Software Developer",
             "alternateName": ["Xiao Harsh", "Xiao-Harsh"],
             "affiliation": {
                 "@type": "CollegeOrUniversity",
@@ -67,22 +69,23 @@
     <link rel="preload" href="assets/fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/inter-500.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="assets/css/style.css?v=103">
+    <link rel="stylesheet" href="assets/css/style.css?v=106">
     <link rel="icon" type="image/png" href="favicon.png">
 </head>
 
 <body class="dark-mode preload">
     <script>
         (function () {
+            // Reserve the enhanced layout while the main script loads.
+            document.body.classList.add('preparing');
+            window.addEventListener('load', () => document.body.classList.remove('preparing'), { once: true });
             try {
-                var savedTheme = localStorage.getItem('theme');
-                var shouldBeDark = savedTheme ? savedTheme === 'dark' : true;
-                if (!shouldBeDark) {
+                if (localStorage.getItem('theme') === 'light') {
                     document.body.classList.remove('dark-mode');
                 }
             } catch (e) { }
             // Keep the portrait and background visible while local typefaces settle.
-            if (document.fonts) {
+            if (document.fonts && Promise.allSettled) {
                 const body = document.body;
                 body.classList.add('loading-type');
                 const showText = () => body.classList.remove('loading-type');
@@ -382,7 +385,7 @@
         <section id="works" aria-labelledby="works-title" class="projects section-padding">
             <div class="section-container">
                 <h2 id="works-title" class="section-title reveal fade-up">Selected Works</h2>
-                <noscript>
+                <div class="project-fallback">
                     <ul>
                         <li><a href="https://github.com/Xiao-Harsh/Traject">Traject social analytics</a></li>
                         <li><a href="https://github.com/Xiao-Harsh/Xiwat">Xiwat watch store</a></li>
@@ -390,7 +393,7 @@
                         <li><a href="https://github.com/Xiao-Harsh/Sonexa">Sonexa music streaming</a></li>
                         <li><a href="https://aangan-co.vercel.app/">Aangan &amp; Co.</a> &middot; <a href="https://github.com/Xiao-Harsh/Aangan">Source code</a></li>
                     </ul>
-                </noscript>
+                </div>
                 <div class="work-folder reveal fade-up" role="group" aria-label="Projects">
                     <div class="project-sheet">
                         <svg viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true">
@@ -476,7 +479,7 @@
                             </svg>
                             <span>GitHub</span>
                         </a>
-                        <a href="https://www.instagram.com/im.harshsingh_?igsh=MW96bWFpc2FsNTUzOA==" target="_blank"
+                        <a href="https://www.instagram.com/im.harshsingh_/" target="_blank"
                             rel="noopener noreferrer">
                             <svg viewBox="0 0 24 24" width="30" height="30" fill="#E4405F" aria-hidden="true">
                                 <path
@@ -510,32 +513,32 @@
     <div class="cursor-follower"></div>
 
     <!-- Contact Modal -->
-    <div class="modal-overlay" id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-overlay" id="contact-modal" inert role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="modal-box">
             <div class="modal-header" id="modal-header">
                 <h2 id="modal-title">Send a Message</h2>
                 <button class="close-modal" aria-label="Close Modal"><span aria-hidden="true">&times;</span></button>
             </div>
 
-            <form class="contact-form" id="contact-form">
+            <form class="contact-form" id="contact-form" method="post">
                 <div class="form-group">
                     <label for="name">Name</label>
-                    <input type="text" id="name" name="name" autocomplete="name" required placeholder="Your Name">
+                    <input type="text" id="name" name="name" maxlength="120" autocomplete="name" required placeholder="Your Name">
                 </div>
                 <div class="form-group">
                     <label for="email">Email</label>
-                    <input type="email" id="email" name="email" autocomplete="email" required placeholder="Your Email">
+                    <input type="email" id="email" name="email" maxlength="254" autocomplete="email" required placeholder="Your Email">
                 </div>
                 <div class="form-group">
                     <label for="message">Message</label>
-                    <textarea id="message" name="message" rows="4" required placeholder="Your Message"></textarea>
+                    <textarea id="message" name="message" maxlength="5000" rows="4" required placeholder="Your Message"></textarea>
                 </div>
                 <p id="form-error" role="alert" hidden></p>
                 <button type="submit" class="contact-btn submit-btn">Send Message</button>
             </form>
 
             <!-- Success Message (Hidden by default) -->
-            <div id="success-message" role="status" tabindex="-1"
+            <div id="success-message" aria-atomic="true" role="status" tabindex="-1"
                 style="display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem 0;">
                 <svg viewBox="0 0 24 24" width="64" height="64" stroke="#4CAF50" stroke-width="2" fill="none"
                     stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 1.5rem;">
@@ -576,7 +579,7 @@
         </div>
     </div>
 
-    <script src="assets/js/script.js?v=92"></script>
+    <script src="assets/js/script.js?v=93"></script>
 </body>
 
 </html>
